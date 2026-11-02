@@ -1,0 +1,97 @@
+
+:root {
+  // Base Orange
+  --orange-h: 36;
+  --orange-s: 69%;
+  --orange-l: 50%;
+  --orange-base: hsl(var(--orange-h), var(--orange-s), var(--orange-l));
+}
+
+
+body {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  font-family: 'Roboto', sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  background-image: linear-gradient(to top, #dfe9f3 0%, white 100%);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  
+}
+
+.magnetic-button {
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  touch-action: none;
+  text-transform: uppercase;
+  font-family: 'Roboto', sans-serif;
+  letter-spacing: 0.5px;
+  font-weight: 500 !important;
+  
+  span {
+    display: inline-block;
+  }
+  
+  &--hover {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.magnetic-button + .magnetic-button {
+  margin-top: 60px;
+}
+
+.pill {
+  background: var(--orange-base);
+  color: white;
+  border-radius: 30px;
+  border: none;
+  padding: 20px 40px;
+  font-size: 16px;
+  font-weight: 700;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 
+    inset 1px 1px 1px 0 rgba(255,255,255,.5),
+    7px 7px 20px 0 rgba(0,0,0,0.07),
+    4px 4px 5px 0 rgba(0,0,0,0.07);
+}
+
+.round {
+  height: 150px;
+  width: 150px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--orange-base);
+  color: var(--orange-base);
+  display: block;
+  font-size: 16px;
+  font-weight: bold;
+  margin: 0 auto;
+  padding: 30px;
+  box-shadow:
+    -7px -7px 20px 0 rgba(255,255,255,.5),
+    -4px -4px 5px 0 rgba(255,255,255,.5),
+    7px 7px 20px 0 rgba(0,0,0,0.07),
+    4px 4px 5px 0 rgba(0,0,0,0.07);
+}
