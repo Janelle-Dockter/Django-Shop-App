@@ -1,5 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
 
+.page-border {
+  width: 100%;
+}
+
 .logo-container {
   position: relative;      /* Creates positioning context */
 }
