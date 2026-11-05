@@ -1,5 +1,5 @@
 from django.apps import AppConfig
 
 
-class AdminConfig(AppConfig):
+class BannersConfig(AppConfig):
     name = 'apps.banners'
