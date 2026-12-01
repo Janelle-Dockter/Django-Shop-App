@@ -8,3 +8,19 @@ class HomepageBanner(models.Model):
 
     def __str__(self):
         return self.title
+
+class HomepageBlockColor(models.Model):
+    color = models.CharField(max_length=7, default="#0000")
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    is_homepage = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.title
+
+class HomepageButtonPicture(models.Model):
+    image = models.ImageField(upload_to='button_pictures/')
+    title = models.CharField(max_length=200)
+
+    def __str__(self):
+        return self.title

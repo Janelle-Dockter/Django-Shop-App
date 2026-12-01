@@ -1,12 +1,14 @@
 import React from 'react';
 import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
 import './Header.css';
+import image from "../../../assets/images/artichoke.png";
 
 export default function Header() {
   return (
     <header>
       <nav class="navbar navbar-expand-lg bg-body-tertiary">
         <div class="container-fluid">
+          <img src={image} class="logo-image" alt="Artichoke Logo"/>
           <a class="navbar-brand" aria-current="page" href="/home"> ARTichoke Crafts</a>
           <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">

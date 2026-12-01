@@ -1,6 +1,7 @@
 import './Home.css';
 import image from "../../assets/images/two_artichokes.png";
 import HomepageBanner from '../../components/common/banners/HomepageBanner';
+import HomepageBlockColor from '../../components/common/banners/HomepageBlockColor';
 import { useState } from 'react';
 
 export default function Home() {
@@ -8,17 +9,16 @@ export default function Home() {
     
     return (
         <div className ="page-border" style={{ visibility: isLoading ? "hidden" : "visible" }}>
-            <div class="page-container">
+            <div>
                 <HomepageBanner onLoadingChange={setIsLoading} />
-                <div class="">
-                    
+                <div class="button-block">
+                    <HomepageBlockColor onLoadingChange={setIsLoading} />
+                    <span class="overlay-button">
+                        <a href="#" class="circle-button">Drinkware</a>
+                    </span>
                 </div>
-                <div class="logo-container">
-                    <img src={image} class="transparent-image" alt="transparent artichokes as background"/>
-                    <div class="overlay-text-1">ARTichoke</div>
-                    <div class="overlay-text-2">Crafts</div>
-                </div>
-                <p class="lead">Let's make your gift ideas a reality or work together to design something great!</p>
+
+
                 <div>
                     <span class="btn-container">
                     <a href="#" class="circle-btn"></a>

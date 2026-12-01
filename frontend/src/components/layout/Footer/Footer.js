@@ -3,7 +3,7 @@ export default function Footer() {
     <footer>
       <p>© 2026 My Website</p>
       <div class="container">
-        <span class="text-muted">Footer...</span>
+        <span class="text-muted">Footer... Let's make your gift ideas a reality or work together to design something great!</span>
       </div>
     </footer>
   );

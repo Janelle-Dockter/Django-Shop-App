@@ -3,7 +3,7 @@ import axios from 'axios';
 import { API_ENDPOINTS } from '../../../config';
 
 function HomepageBanner({ onLoadingChange }) {
-    const fetchUrl = `${API_ENDPOINTS.banners}/homepage-banner/current/`;
+    const fetchUrl = `${API_ENDPOINTS.homepage_banners}/current/`;
     const [banner, setBanner] = useState(null);
 
     useEffect(() => {
