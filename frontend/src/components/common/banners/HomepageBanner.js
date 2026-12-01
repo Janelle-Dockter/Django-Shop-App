@@ -1,28 +1,31 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { API_ENDPOINTS } from '../../../config';
 
-function HomepageBanner() {
+function HomepageBanner({ onLoadingChange }) {
+    const fetchUrl = `${API_ENDPOINTS.banners}/homepage-banner/current/`;
     const [banner, setBanner] = useState(null);
 
     useEffect(() => {
-        const fetchBanner = async () => {
+        async function fetchBanner() {
+            onLoadingChange(true);
             try {
-                const response = await axios.get(
-                    'http://127.0.0.1:8000//api/banners/homepage-banner/current/'
-                );
+                const response = await axios.get(fetchUrl);
 
                 setBanner(response.data);
-            } catch (error) {
+            } 
+            catch (error) {
                 console.error('Error fetching banner:', error);
+            } 
+            finally {
+                onLoadingChange(false);
             }
-        };
+        }
 
         fetchBanner();
-    }, []);
+    }, [onLoadingChange]);
 
-    if (!banner) return null;
-
-    return (
+    return !banner ? null : (
         <img
             src={banner.image}
             alt={banner.title}

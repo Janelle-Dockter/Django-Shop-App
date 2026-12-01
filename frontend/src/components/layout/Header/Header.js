@@ -11,13 +11,19 @@ export default function Header() {
           <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
               <li class="nav-item">
-                <a class="nav-link" href="/products">Products</a>
+                <a class="nav-link" href="/products">Shop</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="/reviews">Reviews</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="/contact">Contact</a>
               </li>
               <li class="nav-item">
                 <a class="nav-link" href="/about">About</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" href="/contact">Contact</a>
+                <a class="nav-link" href="https://www.etsy.com/shop/ARTichokeCrafts" target="_blank">Etsy</a>
               </li>
             </ul>
           </div>

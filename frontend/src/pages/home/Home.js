@@ -1,12 +1,15 @@
 import './Home.css';
 import image from "../../assets/images/two_artichokes.png";
 import HomepageBanner from '../../components/common/banners/HomepageBanner';
+import { useState } from 'react';
 
 export default function Home() {
+    const [isLoading, setIsLoading] = useState(true);
+    
     return (
-        <div class ="page-border">
+        <div className ="page-border" style={{ visibility: isLoading ? "hidden" : "visible" }}>
             <div class="page-container">
-                <HomepageBanner />
+                <HomepageBanner onLoadingChange={setIsLoading} />
                 <div class="">
                     
                 </div>
