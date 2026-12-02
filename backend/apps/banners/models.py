@@ -21,6 +21,8 @@ class HomepageBlockColor(models.Model):
 class HomepageButtonPicture(models.Model):
     image = models.ImageField(upload_to='button_pictures/')
     title = models.CharField(max_length=200)
+    is_active = models.BooleanField(default=True)
+    navigation_path = models.CharField(max_length=200, default='/products/')
 
     def __str__(self):
         return self.title
