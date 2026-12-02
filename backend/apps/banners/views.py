@@ -2,6 +2,7 @@ from rest_framework import viewsets
 from rest_framework.decorators import api_view, action
 from rest_framework import status
 from rest_framework.response import Response
+from rest_framework.generics import ListAPIView
 from .models import HomepageBanner, HomepageBlockColor, HomepageButtonPicture
 from .serializers import HomepageBannerSerializer, HomepageBlockColorSerializer, HomepageButtonPictureSerializer
 
@@ -42,20 +43,6 @@ class HomepageBannerView(viewsets.ReadOnlyModelViewSet):
         serializer = HomepageBlockColorSerializer(block_color, context={'request': request})
         return Response(serializer.data)
 
-    # Returns all images, plus their title to be sorted and displayed by UI 
-    @action(
-            detail=False,
-            methods=['get'],
-            url_path='button-images'
-        )
-    def images(self, request):
-        button_images = HomepageButtonPicture.objects.all()
-
-        if not button_images:
-            return Response(
-                {"message": "No button images found"},
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        serializer = HomepageButtonPictureSerializer(button_images, context={'request': request})
-        return Response(serializer.data)
+class HomepageButtonImageView(ListAPIView):
+    queryset = HomepageButtonPicture.objects.all()
+    serializer_class = HomepageButtonPictureSerializer

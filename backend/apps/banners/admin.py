@@ -20,3 +20,6 @@ class HomepageButtonPictureAdmin(admin.ModelAdmin):
     list_display = ('title',)
     fields = ('title', 'image')
     readonly_fields = ('title',)
+
+    def has_add_permission(self, request):
+        return False
