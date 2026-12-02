@@ -1,41 +1,51 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { API_ENDPOINTS } from '../../../config';
+import { API_BANNERS_URL } from '../../../config';
+import './HomepageButtonImage.css';
 
-function HomepageBlockColor({ onLoadingChange }) {
-    const fetchUrl = `${API_ENDPOINTS.homepage_banners}/color/`;
-    const [blockColor, setBanner] = useState(null);
+export default function HomepageButtons({ onLoadingChange }) {
+  const [buttons, setButtons] = useState([]);
+  const fetchUrl = `${API_BANNERS_URL}/homepage-buttons/`;
 
-    useEffect(() => {
-        async function fetchColor() {
-            onLoadingChange(true);
-            try {
-                const response = await axios.get(fetchUrl);
+  useEffect(() => {
+    let cancelled = false;
 
-                setBanner(response.data);
-            } 
-            catch (error) {
-                console.error('Error fetching homepage color:', error);
-            } 
-            finally {
-                onLoadingChange(false);
-            }
+    async function fetchButtons() {
+      onLoadingChange?.(true);
+
+      try {
+        const response = await axios.get(fetchUrl);
+        if (!cancelled) {
+          setButtons(response.data);
         }
+      } 
+      catch (error) {
+        console.error('Error fetching homepage buttons:', error);
+      } 
+      finally {
+        if (!cancelled) onLoadingChange?.(false);
+      }
+    }
 
-        fetchColor();
-    }, [onLoadingChange]);
+    fetchButtons();
 
-    if (!blockColor) return null;
-
-    const style = {
-        height: "100px",
-        backgroundColor: blockColor.color,
-        margin: 0,
+    return () => {
+      cancelled = true;
     };
+  }, [fetchUrl, onLoadingChange]);
 
-    return (
-        <div  style={style}/>
-    );
+  return (
+    <div className="homepage-buttons">
+        {buttons.map((button) => (
+            <a href={button.navigation_path} key={button.id} className="homepage-button">
+                <div className="circle-button">
+                    <img src={button.image} alt={button.title} />
+                </div>
+                <div className="button-text">
+                    {button.title}
+                </div>
+            </a>
+        ))}
+    </div>
+  );
 }
-
-export default HomepageBlockColor;

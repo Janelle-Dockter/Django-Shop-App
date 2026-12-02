@@ -44,5 +44,5 @@ class HomepageBannerView(viewsets.ReadOnlyModelViewSet):
         return Response(serializer.data)
 
 class HomepageButtonImageView(ListAPIView):
-    queryset = HomepageButtonPicture.objects.all()
+    queryset = HomepageButtonPicture.objects.filter(is_active=True)
     serializer_class = HomepageButtonPictureSerializer
