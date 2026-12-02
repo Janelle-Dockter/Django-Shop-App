@@ -1,56 +1,87 @@
 import React from 'react';
-import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
+import { Container, Nav, Navbar, NavDropdown, Form, Button, InputGroup, Row, Col } from 'react-bootstrap';
 import './Header.css';
 import image from "../../../assets/images/artichoke.png";
 
 export default function Header() {
   return (
     <header>
-      <nav class="navbar navbar-expand-lg bg-body-tertiary">
-        <div class="container-fluid">
-          <img src={image} class="logo-image" alt="Artichoke Logo"/>
-          <a class="navbar-brand" aria-current="page" href="/home"> ARTichoke Crafts</a>
-          <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-              <li class="nav-item">
-                <a class="nav-link" href="/products">Shop</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="/reviews">Reviews</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="/contact">Contact</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="/about">About</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="https://www.etsy.com/shop/ARTichokeCrafts" target="_blank">Etsy</a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
-    </header>
-    /*<header>
-      <Navbar expand="lg" className="bg-body-tertiary">
-        <Container>
-          <Navbar.Brand href="#home">React-Bootstrap</Navbar.Brand>
+      <Navbar expand="lg" className="bg-body-tertiary justify-content-between">
+        <Container fluid className="px-10">
+          <Navbar.Brand href="/home">
+            <img
+              alt="Artichoke Logo"
+              src={image}
+              width="30"
+              height="30"
+              className="d-inline-block align-top"
+            />{' '}
+            ARTichoke Crafts
+          </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">
             <Nav className="me-auto">
-              <Nav.Link href="#home">Home</Nav.Link>
-              <Nav.Link href="#link">Link</Nav.Link>
-              <NavDropdown title="Dropdown" id="basic-nav-dropdown">
-                <NavDropdown.Item href="#action/3.1">Action</NavDropdown.Item>
-                <NavDropdown.Item href="#action/3.2">Another action</NavDropdown.Item>
+              <NavDropdown title="Shop" id="basic-nav-dropdown">
+                <NavDropdown.Item href="/products">All Products</NavDropdown.Item>
+                <NavDropdown.Item href="/products/sale">On Sale</NavDropdown.Item>
+                <NavDropdown.Item href="/products/seasonal">Seasonal Items</NavDropdown.Item>
                 <NavDropdown.Divider />
-                <NavDropdown.Item href="#action/3.4">Separated link</NavDropdown.Item>
+                <NavDropdown.Item href="/products/drinkware">Drinkware</NavDropdown.Item>
+                <NavDropdown.Item href="/products/scent">Candles & Wax Melts</NavDropdown.Item>
+                <NavDropdown.Item href="/products/clothing">Clothing</NavDropdown.Item>
+                <NavDropdown.Item href="/products/decoration">Decoration & Trinkets</NavDropdown.Item>
+                  <NavDropdown.Item href="/products/decoration/signs" className="subcategory">
+                    Signs
+                  </NavDropdown.Item>
+                  <NavDropdown.Item href="/products/decoration/keychains" className="subcategory">
+                    Keychains
+                  </NavDropdown.Item>
+                  <NavDropdown.Item href="/products/decoration/stickers" className="subcategory">
+                    Stickers
+                  </NavDropdown.Item>
+                  <NavDropdown.Item href="/products/decoration/ornaments" className="subcategory">
+                    Ornaments
+                  </NavDropdown.Item>
               </NavDropdown>
+              <NavDropdown title="Custom" id="basic-nav-dropdown">
+                <NavDropdown.Item href="/custom">Create Your Own Custom Design</NavDropdown.Item>
+                <NavDropdown.Item href="/contact/custom">Request a Custom Design</NavDropdown.Item>
+              </NavDropdown>
+              <NavDropdown title="Info" id="basic-nav-dropdown">
+                <NavDropdown.Item href="/about">About Us</NavDropdown.Item>
+                <NavDropdown.Item href="/faq">Frequently Asked Questions</NavDropdown.Item>
+                <NavDropdown.Divider />
+                <NavDropdown.Item href="/about/custom">Custom Order Policy</NavDropdown.Item>
+                <NavDropdown.Item href="/about/shipping">Shipping Policy</NavDropdown.Item>
+                <NavDropdown.Item href="/about/returns">Return Policy</NavDropdown.Item>
+              </NavDropdown>
+              <NavDropdown title="Contact" id="basic-nav-dropdown">
+                <NavDropdown.Item href="/contact">Contact Us</NavDropdown.Item>
+                <NavDropdown.Item href="/contact/custom">Request Custom Design</NavDropdown.Item>
+                <NavDropdown.Divider />
+                <NavDropdown.Item href="/faq">Frequently Asked Questions</NavDropdown.Item>
+              </NavDropdown>
+              <Nav.Link href="/reviews">Reviews</Nav.Link>
+              <Nav.Link href="https://www.etsy.com/shop/ARTichokeCrafts" target="_blank">Etsy</Nav.Link>
             </Nav>
+            {/*<Form inline>
+              <Row>
+                <Col xs="auto">
+                  <Form.Control
+                    type="text"
+                    placeholder="Search"
+                    className=" mr-sm-2"
+                  />
+                </Col>
+                <Col xs="auto">
+                  <Button type="submit">Submit</Button>
+                </Col>
+              </Row>
+            </Form> 
+            <Nav.Link href="/account">Account</Nav.Link>*/}
           </Navbar.Collapse>
         </Container>
       </Navbar>
-    </header>*/
+    </header>
   );
 }
