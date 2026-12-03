@@ -11,19 +11,19 @@ export default function HomepageButtons({ onLoadingChange }) {
     let cancelled = false;
 
     async function fetchButtons() {
-      onLoadingChange?.(true);
+      onLoadingChange?.(false);
 
       try {
         const response = await axios.get(fetchUrl);
-        if (!cancelled) {
-          setButtons(response.data);
-        }
+        if (!cancelled)
+          setButtons(response.data)
       } 
       catch (error) {
         console.error('Error fetching homepage buttons:', error);
       } 
       finally {
-        if (!cancelled) onLoadingChange?.(false);
+        if (!cancelled) 
+          onLoadingChange?.(true);
       }
     }
 

@@ -5,15 +5,25 @@ import HomepageButtons from '../../components/common/banners/HomepageButtonImage
 import { useState } from 'react';
 
 export default function Home() {
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoaded, setIsLoaded] = useState({
+        banner: false,
+        blockColor: false,
+        buttons: false
+    });
+
+    const markLoaded = (component) => () => {
+        setIsLoaded((previous) => ({ ...previous, [component]: true }));
+    };
+
+    const allLoaded = Object.values(isLoaded).every(Boolean);
     
     return (
-        <div className="page-border" style={{ visibility: isLoading ? "hidden" : "visible" }}>
+        <div className="page-border" style={{ visibility: allLoaded ? "visible" : "hidden" }}>
             <div>
-                <HomepageBanner onLoadingChange={setIsLoading} />
+                <HomepageBanner onLoadingChange={markLoaded("banner")} />
                 <div className="button-block">
-                    <HomepageBlockColor onLoadingChange={setIsLoading} />
-                    <HomepageButtons onLoadingChange={setIsLoading} />
+                    <HomepageBlockColor onLoadingChange={markLoaded("blockColor")} />
+                    <HomepageButtons onLoadingChange={markLoaded("buttons")} />
                 </div>
             </div>
         </div>
