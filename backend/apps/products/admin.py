@@ -42,6 +42,9 @@ class ProductAdmin(admin.ModelAdmin):
 def deactivate_child_product_types(product_class):
     return ProductType.objects.filter(parent = product_class, is_active = True).update(is_active = False, is_header_category = False)
 
+def remove_header_child_product_types(product_class):
+    return ProductType.objects.filter(parent = product_class, is_header_category = True).update(is_header_category = False)
+
 @admin.register(ProductClass)
 class ProductClassAdmin(admin.ModelAdmin):
     form = ProductClassForm
@@ -49,6 +52,7 @@ class ProductClassAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         was_active = form.initial.get("is_active", False)
+        was_header = form.initial.get("is_header_category", False)
         was_header_cleared = getattr(form, "was_header_cleared", False)
         super().save_model(request, obj, form, change)
         if was_header_cleared:
@@ -57,7 +61,11 @@ class ProductClassAdmin(admin.ModelAdmin):
             count = deactivate_child_product_types(obj)
             if count:
                 self.message_user(request, f"Deactivated {count} active product type(s) with {obj.name} as parent.", level = messages.INFO)
-        
+        else:
+            if was_header and not obj.is_header_category:
+                count = remove_header_child_product_types(obj)
+                if count:
+                    self.message_user(request, f"Removed headers of {count} active product type(s) with {obj.name} as parent.", level = messages.INFO)
 
 @admin.register(ProductType)
 class ProductTypeAdmin(admin.ModelAdmin):

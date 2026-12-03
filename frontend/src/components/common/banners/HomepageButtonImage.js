@@ -36,16 +36,22 @@ export default function HomepageButtons({ onLoadingChange }) {
 
   return (
     <div className="homepage-buttons">
-        {buttons.map((button) => (
-            <a href={button.navigation_path} key={button.id} className="homepage-button">
-                <div className="circle-button">
-                    <img src={button.image} alt={button.title} />
-                </div>
-                <div className="button-text">
-                    {button.title}
-                </div>
+        {buttons.map((button) => {
+          const nav_path = (button.category_link != null) ? 
+            `/products?category=${encodeURIComponent(button.category_link)}` : 
+            button.navigation_path;
+          
+          return (
+            <a href={nav_path} key={button.id} className="homepage-button">
+              <div className="circle-button">
+                  <img src={button.image} alt={button.title} />
+              </div>
+              <div className="button-text">
+                  {button.title}
+              </div>
             </a>
-        ))}
+          );
+        })}
     </div>
   );
 }

@@ -14,4 +14,4 @@ class HomepageBlockColorSerializer(serializers.ModelSerializer):
 class HomepageButtonPictureSerializer(serializers.ModelSerializer):
     class Meta:
         model = HomepageButtonPicture
-        fields = ['image', 'title', 'is_active', 'navigation_path']
+        fields = ['image', 'title', 'is_active', 'navigation_path', 'category_link']

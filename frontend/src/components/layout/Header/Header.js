@@ -5,7 +5,6 @@ import HeaderCategories from './HeaderCategories';
 import image from "../../../assets/images/artichoke.png";
 
 export default function Header() {
-  const [isLoaded, setIsLoaded] = useState(false);
   
   return (
     <header>
@@ -23,7 +22,7 @@ export default function Header() {
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">
-            <HeaderCategories onLoadingChange={setIsLoaded} />
+            <HeaderCategories/>
             {/*<Form inline>
               <Row>
                 <Col xs="auto">

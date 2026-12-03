@@ -8,7 +8,7 @@ function HomepageBanner({ onLoadingChange }) {
 
     useEffect(() => {
         async function fetchBanner() {
-            onLoadingChange(false);
+            onLoadingChange?.(false);
             try {
                 const response = await axios.get(fetchUrl);
 
@@ -18,7 +18,7 @@ function HomepageBanner({ onLoadingChange }) {
                 console.error('Error fetching banner:', error);
             } 
             finally {
-                onLoadingChange(true);
+                onLoadingChange?.(true);
             }
         }
 

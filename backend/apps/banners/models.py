@@ -20,6 +20,7 @@ class HomepageButtonPicture(models.Model):
     image = models.ImageField(upload_to='button_pictures/')
     title = models.CharField(max_length=200)
     is_active = models.BooleanField(default=True)
-    navigation_path = models.CharField(max_length=200, default='/products/')
+    navigation_path = models.CharField(max_length=200, blank=True)
+    category_link = models.ForeignKey('products.ProductClass', on_delete = models.SET_NULL, null = True, blank = True)
     def __str__(self):
         return self.title

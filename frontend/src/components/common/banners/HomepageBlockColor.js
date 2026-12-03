@@ -8,7 +8,7 @@ function HomepageBlockColor({ onLoadingChange }) {
 
     useEffect(() => {
         async function fetchColor() {
-            onLoadingChange(false);
+            onLoadingChange?.(false);
             try {
                 const response = await axios.get(fetchUrl);
 
@@ -18,7 +18,7 @@ function HomepageBlockColor({ onLoadingChange }) {
                 console.error('Error fetching homepage color:', error);
             } 
             finally {
-                onLoadingChange(true);
+                onLoadingChange?.(true);
             }
         }
 

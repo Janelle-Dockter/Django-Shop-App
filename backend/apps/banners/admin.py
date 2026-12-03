@@ -17,9 +17,8 @@ class HomepageBlockColorAdmin(admin.ModelAdmin):
 
 @admin.register(HomepageButtonPicture)
 class HomepageButtonPictureAdmin(admin.ModelAdmin):
-    list_display = ('title', 'navigation_path', 'is_active')
-    fields = ('title', 'navigation_path', 'image', 'is_active')
-    readonly_fields = ('navigation_path',)
+    list_display = ('title', 'navigation_path', 'category_link', 'is_active')
+    readonly_fields = ('navigation_path', 'category_link')
 
     def has_add_permission(self, request):
         return False
