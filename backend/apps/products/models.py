@@ -1,42 +1,66 @@
 from django.db import models
 
-class Product(models.Model):
-    title = models.CharField(max_length=200)
-    description = models.TextField(blank=True)
-    image = models.ImageField(upload_to='products/')
+class ProductImage(models.Model):
+    title = models.CharField(max_length=50)
+    product = models.ForeignKey('Product', on_delete = models.CASCADE, related_name = 'images')
+    image = models.ImageField(upload_to="products/images/")
+    is_default = models.BooleanField(default=False)
 
+class CustomizationImage(models.Model):
+    title = models.CharField(max_length=50)
+    product = models.ForeignKey('Product', on_delete = models.CASCADE, related_name = 'custom_images')
+    image = models.ImageField(upload_to="products/custom-images/")
+    include_in_listing = models.BooleanField(default = False)
+
+class Product(models.Model):
+    title = models.CharField(max_length=250)
+    description = models.TextField(blank=True)
+    price = models.DecimalField(max_digits=8, decimal_places=2,default=0)
+    is_active = models.BooleanField(default=True)
+    categories = models.ManyToManyField('products.ProductClass', related_name = 'categories', blank = True)
+    subcategories = models.ManyToManyField('products.ProductType', related_name = 'subcategories', blank = True)
     def __str__(self):
         return self.title
 
+class ProductClass(models.Model):
+    name = models.CharField(max_length=200)
+    is_header_category = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True)
+    class Meta:
+        verbose_name = "product main category"
+        verbose_name_plural = "product main categories"
+    def __str__(self):
+        return self.name
+
 class ProductType(models.Model):
     name = models.CharField(max_length=200)
-    parent = models.ForeignKey('products.ProductType', on_delete=models.SET_NULL, null=True, blank=True)
+    parent = models.ForeignKey('products.ProductClass', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'subcategories')
     is_header_category = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
-
+    class Meta:
+        verbose_name = "product subcategory"
+        verbose_name_plural = "product subcategories"
     def __str__(self):
         return self.name
 
 class Sale(models.Model):
     class SaleType(models.TextChoices):
-        PERCENT = "Percent Discount", "percent discount"
-        DOLLAR = "Dollar Discount", "dollar discount"
+        PERCENT = "PERCENT", "Percent Discount"
+        DOLLAR = "DOLLAR", "Dollar Discount"
+        FLAT = "FLAT", "Flat Rate"
     
     tagline = models.CharField(max_length=20)
     sale_type = models.CharField(
-        max_length=20,
-        choices=SaleType.choices,
-        default=SaleType.PERCENT,
+        max_length = 10,
+        choices = SaleType.choices
     )
-    amount = models.DecimalField(max_digits=8, decimal_places=2,default=5)
+    amount = models.DecimalField(max_digits=8, decimal_places=2,default=0)
     is_active = models.BooleanField(default=True)
+    products = models.ManyToManyField('products.Product', related_name = 'sales', blank = True)
 
-    def __str__(self):
-        return self.title
 
 class SeasonalPromo(models.Model):
     name = models.CharField(max_length=200)
     is_active = models.BooleanField(default=True)
-
     def __str__(self):
-        return self.title
+        return self.name

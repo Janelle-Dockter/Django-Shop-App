@@ -13,6 +13,3 @@ class Review(models.Model):
     review_date = models.DateField(default=date.today)
     is_approved = models.BooleanField(default=False)
     is_etsy_review = models.BooleanField(default=True)
-
-    def __str__(self):
-        return self.title

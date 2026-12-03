@@ -5,7 +5,6 @@ class HomepageBanner(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     is_homepage = models.BooleanField(default=False)
-
     def __str__(self):
         return self.title
 
@@ -14,7 +13,6 @@ class HomepageBlockColor(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     is_homepage = models.BooleanField(default=False)
-
     def __str__(self):
         return self.title
 
@@ -23,6 +21,5 @@ class HomepageButtonPicture(models.Model):
     title = models.CharField(max_length=200)
     is_active = models.BooleanField(default=True)
     navigation_path = models.CharField(max_length=200, default='/products/')
-
     def __str__(self):
         return self.title
