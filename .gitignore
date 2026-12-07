@@ -1,5 +1,6 @@
 # Created by venv; see https://docs.python.org/3/library/venv.html
 /django-env/
+/.vscode/
 /frontend/node_modules/
 __pycache__/
 __init__.py

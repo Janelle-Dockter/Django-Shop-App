@@ -1,25 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Nav, NavDropdown } from 'react-bootstrap';
-import axios from 'axios';
 import React from 'react';
-import { API_ENDPOINTS } from '../../../config';
+import { getCategories } from "../../../services/products/categories";
+import './Header.css';
 
-export default function HeaderCategories({ onLoadingChange }) {
+export default function HeaderCategories() {
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubategories] = useState([]);
-  const categoriesUrl = `${API_ENDPOINTS.products}/categories/`;
-  const subcategoriesUrl = `${API_ENDPOINTS.products}/subcategories/`;
 
   useEffect(() => {
     let cancelled = false;
 
-    async function fetchCategories() {
+    async function loadCategories() {
       try {
-        const responseC = await axios.get(categoriesUrl);
-        const responseS = await axios.get(subcategoriesUrl);
+        const data = await getCategories();
         if (!cancelled) {
-          setCategories(responseC.data);
-          setSubategories(responseS.data);
+          setCategories(data.categories);
+          setSubategories(data.subcategories);
         }
       } 
       catch (error) {
@@ -27,12 +24,12 @@ export default function HeaderCategories({ onLoadingChange }) {
       } 
     }
 
-    fetchCategories();
+    loadCategories();
 
     return () => {
       cancelled = true;
     };
-  }, [onLoadingChange]);
+  });
 
   return (
     <Nav className="me-auto">
@@ -57,7 +54,7 @@ export default function HeaderCategories({ onLoadingChange }) {
                     <React.Fragment key={category.id}>
                         <NavDropdown.Item href={`/products?category=${encodeURIComponent(category.id)}`}>{category.name}</NavDropdown.Item>
                         {categorySubcategories.map((subcategory) => (
-                            <NavDropdown.Item key={subcategory.id} href={`/products?subcategory=${encodeURIComponent(subcategory.id)}`} className="subcategory">
+                            <NavDropdown.Item className="subcategory" key={subcategory.id} href={`/products?subcategory=${encodeURIComponent(subcategory.id)}`}>
                                 {subcategory.name}
                             </NavDropdown.Item>
                         ))}
@@ -66,22 +63,22 @@ export default function HeaderCategories({ onLoadingChange }) {
             })}
         </NavDropdown>
         <NavDropdown title="Custom" id="basic-nav-dropdown">
-        <NavDropdown.Item href="/custom">Create Your Own Custom Design</NavDropdown.Item>
-        <NavDropdown.Item href="/contact/custom">Request a Custom Design</NavDropdown.Item>
+          <NavDropdown.Item href="/custom">Create Your Own Custom Design</NavDropdown.Item>
+          <NavDropdown.Item href="/contact/custom">Request a Custom Design</NavDropdown.Item>
         </NavDropdown>
         <NavDropdown title="Info" id="basic-nav-dropdown">
-        <NavDropdown.Item href="/about">About Us</NavDropdown.Item>
-        <NavDropdown.Item href="/faq">Frequently Asked Questions</NavDropdown.Item>
-        <NavDropdown.Divider />
-        <NavDropdown.Item href="/about/custom">Custom Order Policy</NavDropdown.Item>
-        <NavDropdown.Item href="/about/shipping">Shipping Policy</NavDropdown.Item>
-        <NavDropdown.Item href="/about/returns">Return Policy</NavDropdown.Item>
+          <NavDropdown.Item href="/about">About Us</NavDropdown.Item>
+          <NavDropdown.Item href="/faq">Frequently Asked Questions</NavDropdown.Item>
+          <NavDropdown.Divider />
+          <NavDropdown.Item href="/about/custom">Custom Order Policy</NavDropdown.Item>
+          <NavDropdown.Item href="/about/shipping">Shipping Policy</NavDropdown.Item>
+          <NavDropdown.Item href="/about/returns">Return Policy</NavDropdown.Item>
         </NavDropdown>
         <NavDropdown title="Contact" id="basic-nav-dropdown">
-        <NavDropdown.Item href="/contact">Contact Us</NavDropdown.Item>
-        <NavDropdown.Item href="/contact/custom">Request Custom Design</NavDropdown.Item>
-        <NavDropdown.Divider />
-        <NavDropdown.Item href="/faq">Frequently Asked Questions</NavDropdown.Item>
+          <NavDropdown.Item href="/contact">Contact Us</NavDropdown.Item>
+          <NavDropdown.Item href="/contact/custom">Request Custom Design</NavDropdown.Item>
+          <NavDropdown.Divider />
+          <NavDropdown.Item href="/faq">Frequently Asked Questions</NavDropdown.Item>
         </NavDropdown>
         <Nav.Link href="/reviews">Reviews</Nav.Link>
         <Nav.Link href="https://www.etsy.com/shop/ARTichokeCrafts" target="_blank">Etsy</Nav.Link>
