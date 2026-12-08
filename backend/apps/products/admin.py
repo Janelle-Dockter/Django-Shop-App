@@ -104,7 +104,7 @@ class ListingAdmin(admin.ModelAdmin):
             product_id=product_id
         ).order_by("title")
         return JsonResponse([
-            {"id": image.pk, "text": str(image)}
+            {"id": image.pk, "text": str(image), "url": image.image.url if image.image else ""}
             for image in images
         ], safe=False)
 

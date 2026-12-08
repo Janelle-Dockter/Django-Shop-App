@@ -1,3 +1,26 @@
+function addImageOptions(select, images) {
+  for (const image of images) {
+    const option = new Option(image.text, image.id);
+    option.dataset.imageUrl = image.url;
+    select.add(option);
+  }
+}
+
+function updatePreview(select) {
+  let preview = select.parentElement.querySelector(".image-preview");
+
+  if (!preview) {
+    preview = document.createElement("img");
+    preview.className = "image-preview";
+    preview.style.cssText = "display:block; max-width:160px; max-height:120px; margin-top:6px;";
+    select.insertAdjacentElement("afterend", preview);
+  }
+
+  const url = select.selectedOptions[0]?.dataset.imageUrl;
+  preview.src = url || "";
+  preview.style.display = url ? "block" : "none";
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const product = document.getElementById("id_product");
   const cover = document.getElementById("id_cover_photo");
@@ -20,10 +43,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!response.ok) return;
 
     const images = await response.json();
-
-    for (const image of images) {
-      cover.add(new Option(image.text, image.id));
-      hover.add(new Option(image.text, image.id));
-    }
+    addImageOptions(cover, images);
+    addImageOptions(hover, images);
   });
+
+  cover.addEventListener("change", () => updatePreview(cover));
+  hover.addEventListener("change", () => updatePreview(hover));
 });
