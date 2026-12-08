@@ -4,15 +4,6 @@ class ProductImage(models.Model):
     title = models.CharField(max_length=50)
     product = models.ForeignKey('Product', on_delete = models.CASCADE, related_name = 'images')
     image = models.ImageField(upload_to="products/images/")
-    is_default = models.BooleanField(default=False)
-    def __str__(self):
-        return self.title
-
-class CustomizationImage(models.Model):
-    title = models.CharField(max_length=50)
-    product = models.ForeignKey('Product', on_delete = models.CASCADE, related_name = 'custom_images')
-    image = models.ImageField(upload_to="products/custom-images/")
-    include_in_listing = models.BooleanField(default = False)
     def __str__(self):
         return self.title
 
@@ -47,6 +38,8 @@ class Listing(models.Model):
     product = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'listings')
     is_active = models.BooleanField(default=True)
     customizations = models.ManyToManyField('products.CustomizationOption', related_name = 'customizations', blank = True)
+    cover_photo = models.ForeignKey('products.ProductImage', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'listing_covers')
+    hover_photo = models.ForeignKey('products.ProductImage', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'listing_hovers')
     def __str__(self):
             return self.title
 

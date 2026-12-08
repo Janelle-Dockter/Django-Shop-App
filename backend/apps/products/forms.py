@@ -1,5 +1,5 @@
 from django import forms
-from .models import Product, CustomizationInstance, CustomizationOption, Listing
+from .models import Product, CustomizationInstance, CustomizationOption, Listing, ProductImage
 
 def clear_header_if_inactive(cleaned_data):
     active = cleaned_data.get("is_active")
@@ -72,9 +72,15 @@ class ListingForm(forms.ModelForm):
             product_id = self.instance.product_id
 
         if product_id:
-            self.fields["customizations"].queryset = (CustomizationOption.objects.filter(custom_instance__product_link_id=product_id))
+            customization_options = (CustomizationOption.objects.filter(custom_instance__product_link_id=product_id))
+            images = ProductImage.objects.filter(product_id=product_id)
         else:
-            self.fields["customizations"].queryset = CustomizationOption.objects.none()
+            customization_options = CustomizationOption.objects.none()
+            images = ProductImage.objects.none()
+        
+        self.fields["customizations"].queryset = customization_options
+        self.fields["cover_photo"].queryset = images
+        self.fields["hover_photo"].queryset = images
         
     # Checks that a listing wasn't reactivated while the associated product is inactive
     def clean(self):

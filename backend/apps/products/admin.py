@@ -2,7 +2,7 @@ from django.contrib import admin, messages
 from django.db.models import Count, Prefetch
 from django.http import JsonResponse
 from django.urls import path
-from .models import ProductImage, CustomizationImage, Product, ProductClass, ProductType, Sale, SeasonalPromo, CustomizationInstance, CustomizationOption, Listing
+from .models import ProductImage, Product, ProductClass, ProductType, Sale, SeasonalPromo, CustomizationInstance, CustomizationOption, Listing
 from .forms import ProductClassForm, ProductTypeForm, ProductForm, CustomizationInstanceForm, ListingForm
 import nested_admin
 
@@ -17,10 +17,6 @@ def remove_header_child_product_types(product_class):
 
 class ProductImageInline(nested_admin.NestedTabularInline):
     model = ProductImage
-    extra = 1
-
-class CustomizationImageInline(nested_admin.NestedTabularInline):
-    model = CustomizationImage
     extra = 1
 
 class CustomizationOptionInline(nested_admin.NestedTabularInline):
@@ -42,7 +38,7 @@ class ProductAdmin(nested_admin.NestedModelAdmin):
         ('Product Info', {'fields': ('internal_name', 'title', 'description', 'price', 'is_active')}),
         ('Categories', {'fields': ('categories', 'subcategories')}),
     )
-    inlines = [CustomizationInstanceInline, ProductImageInline, CustomizationImageInline]
+    inlines = [CustomizationInstanceInline, ProductImageInline]
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
@@ -72,17 +68,25 @@ class ListingAdmin(admin.ModelAdmin):
     form = ListingForm
     list_display = ('title', 'product', 'first_customization', 'is_active')
 
-    # Makes customization options more responsive to changing product selections
+    # Makes customization options & image options more responsive to changing product selections
     class Media:
-        js = ("admin/js/listing_customizations.js",)
+        js = ("admin/js/listing_customizations.js", "admin/js/listing_images.js")
     def get_urls(self):
-        return [path(
-            "customization-options/",
-            self.admin_site.admin_view(self.customization_options),
-            name="listing_customization_options",
-        ), *super().get_urls(),]
+        return [
+            path(
+                "customization-options/",
+                self.admin_site.admin_view(self.customization_options),
+                name="listing_customization_options",
+            ), 
+            path(
+                "image-options/",
+                self.admin_site.admin_view(self.image_options),
+                name="listing_image_options",
+            ), 
+            *super().get_urls(),
+        ]
 
-    # Gets all entered customization options for the listing for display
+    # Gets all possible customization options based on the entered product
     def customization_options(self, request):
         product_id = request.GET.get("product_id")
         options = CustomizationOption.objects.filter(
@@ -91,6 +95,17 @@ class ListingAdmin(admin.ModelAdmin):
         return JsonResponse([
             {"id": option.pk, "text": str(option)}
             for option in options
+        ], safe=False)
+
+    # Gets all possible image options based on the entered product
+    def image_options(self, request):
+        product_id = request.GET.get("product_id")
+        images = ProductImage.objects.filter(
+            product_id=product_id
+        ).order_by("title")
+        return JsonResponse([
+            {"id": image.pk, "text": str(image)}
+            for image in images
         ], safe=False)
 
     # Displays only the first customization alphabetically for the Listing
