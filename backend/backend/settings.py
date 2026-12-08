@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'apps.banners',
     'apps.reviews',
     'apps.products',
+    'nested_admin',
 ]
 
 MIDDLEWARE = [

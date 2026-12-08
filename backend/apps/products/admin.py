@@ -1,25 +1,46 @@
 from django.contrib import admin, messages
-from django.db.models import Count
-from .models import ProductImage, CustomizationImage, Product, ProductClass, ProductType, Sale, SeasonalPromo
-from .forms import ProductClassForm, ProductTypeForm, ProductForm
+from django.db.models import Count, Prefetch
+from .models import ProductImage, CustomizationImage, Product, ProductClass, ProductType, Sale, SeasonalPromo, CustomizationInstance, CustomizationOption, Listing
+from .forms import ProductClassForm, ProductTypeForm, ProductForm, CustomizationInstanceForm, ListingForm
+import nested_admin
 
-class ProductImageInline(admin.TabularInline):
+def deactivate_listings(inactive_product):
+    return Listing.objects.filter(product = inactive_product, is_active = True).update(is_active = False)
+
+def deactivate_child_product_types(product_class):
+    return ProductType.objects.filter(parent = product_class, is_active = True).update(is_active = False, is_header_category = False)
+
+def remove_header_child_product_types(product_class):
+    return ProductType.objects.filter(parent = product_class, is_header_category = True).update(is_header_category = False)
+
+class ProductImageInline(nested_admin.NestedTabularInline):
     model = ProductImage
     extra = 1
 
-class CustomizationImageInline(admin.TabularInline):
+class CustomizationImageInline(nested_admin.NestedTabularInline):
     model = CustomizationImage
     extra = 1
 
+class CustomizationOptionInline(nested_admin.NestedTabularInline):
+    model = CustomizationOption
+    extra = 1
+
+class CustomizationInstanceInline(nested_admin.NestedTabularInline):
+    model = CustomizationInstance
+    form = CustomizationInstanceForm
+    extra = 1
+    inlines = [CustomizationOptionInline]
+
+
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(nested_admin.NestedModelAdmin):
     form = ProductForm
-    list_display = ("title", "price", "category_count", "subcategory_count", "is_active")
+    list_display = ("internal_name", "title", "price", "category_count", "subcategory_count", "is_active")
     fieldsets = (
-        ('Product Info', {'fields': ('title', 'description', 'price', 'is_active')}),
+        ('Product Info', {'fields': ('internal_name', 'title', 'description', 'price', 'is_active')}),
         ('Categories', {'fields': ('categories', 'subcategories')}),
     )
-    inlines = [ProductImageInline, CustomizationImageInline]
+    inlines = [CustomizationInstanceInline, ProductImageInline, CustomizationImageInline]
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
@@ -35,15 +56,33 @@ class ProductAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         was_category_added = getattr(form, "was_category_added", False)
+        was_active = form.initial.get("is_active", False)
         super().save_model(request, obj, form, change)
         if was_category_added:
             self.message_user(request, f"Category was added to saved product to match subcategories.", level = messages.INFO)
+        if was_active and not obj.is_active:
+            count = deactivate_listings(obj)
+            if count:
+                self.message_user(request, f"Deactivated {count} listings with {obj.title} as the linked product.", level = messages.INFO)
 
-def deactivate_child_product_types(product_class):
-    return ProductType.objects.filter(parent = product_class, is_active = True).update(is_active = False, is_header_category = False)
-
-def remove_header_child_product_types(product_class):
-    return ProductType.objects.filter(parent = product_class, is_header_category = True).update(is_header_category = False)
+@admin.register(Listing)
+class ListingAdmin(admin.ModelAdmin):
+    form = ListingForm
+    list_display = ('title', 'product', 'first_customization', 'is_active')
+    
+    def get_queryset(self, request):
+        return (
+            super().get_queryset(request)
+            .prefetch_related(Prefetch(
+                "customizations",
+                queryset=CustomizationOption.objects.order_by("name"),
+                to_attr="ordered_customizations",
+            ))
+        )
+    @admin.display(description="First Customization")
+    def first_customization(self, obj):
+        options = obj.ordered_customizations
+        return options[0] if options else "—"
 
 @admin.register(ProductClass)
 class ProductClassAdmin(admin.ModelAdmin):

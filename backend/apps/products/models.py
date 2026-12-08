@@ -5,14 +5,34 @@ class ProductImage(models.Model):
     product = models.ForeignKey('Product', on_delete = models.CASCADE, related_name = 'images')
     image = models.ImageField(upload_to="products/images/")
     is_default = models.BooleanField(default=False)
+    def __str__(self):
+        return self.title
 
 class CustomizationImage(models.Model):
     title = models.CharField(max_length=50)
     product = models.ForeignKey('Product', on_delete = models.CASCADE, related_name = 'custom_images')
     image = models.ImageField(upload_to="products/custom-images/")
     include_in_listing = models.BooleanField(default = False)
+    def __str__(self):
+        return self.title
+
+class CustomizationInstance(models.Model):
+    display_name = models.CharField(max_length=200)
+    product_link = models.ForeignKey('products.Product', on_delete = models.CASCADE, null = True, blank = True, related_name = 'customizations')
+    required_option_id = models.ForeignKey('products.CustomizationOption', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'dependencies')
+    def __str__(self):
+        return self.display_name
+
+class CustomizationOption(models.Model):
+    name = models.CharField(max_length=200)
+    price_increase = models.DecimalField(max_digits=8, decimal_places=2,default=0)
+    image = models.ImageField(upload_to="products/custom-images/specific", null = True, blank = True,)
+    custom_instance = models.ForeignKey('products.CustomizationInstance', on_delete = models.CASCADE, null = True, blank = True, related_name = 'options')
+    def __str__(self):
+        return self.name
 
 class Product(models.Model):
+    internal_name = models.CharField(max_length=50)
     title = models.CharField(max_length=250)
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=8, decimal_places=2,default=0)
@@ -20,7 +40,15 @@ class Product(models.Model):
     categories = models.ManyToManyField('products.ProductClass', related_name = 'categories', blank = True)
     subcategories = models.ManyToManyField('products.ProductType', related_name = 'subcategories', blank = True)
     def __str__(self):
-        return self.title
+        return self.internal_name
+
+class Listing(models.Model):
+    title = models.CharField(max_length=250)
+    product = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'listings')
+    is_active = models.BooleanField(default=True)
+    customizations = models.ManyToManyField('products.CustomizationOption', related_name = 'customizations', blank = True)
+    def __str__(self):
+            return self.title
 
 class ProductClass(models.Model):
     name = models.CharField(max_length=200)
