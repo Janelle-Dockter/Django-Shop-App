@@ -1,5 +1,7 @@
 from django.contrib import admin, messages
 from django.db.models import Count, Prefetch
+from django.http import JsonResponse
+from django.urls import path
 from .models import ProductImage, CustomizationImage, Product, ProductClass, ProductType, Sale, SeasonalPromo, CustomizationInstance, CustomizationOption, Listing
 from .forms import ProductClassForm, ProductTypeForm, ProductForm, CustomizationInstanceForm, ListingForm
 import nested_admin
@@ -69,7 +71,29 @@ class ProductAdmin(nested_admin.NestedModelAdmin):
 class ListingAdmin(admin.ModelAdmin):
     form = ListingForm
     list_display = ('title', 'product', 'first_customization', 'is_active')
-    
+
+    # Makes customization options more responsive to changing product selections
+    class Media:
+        js = ("admin/js/listing_customizations.js",)
+    def get_urls(self):
+        return [path(
+            "customization-options/",
+            self.admin_site.admin_view(self.customization_options),
+            name="listing_customization_options",
+        ), *super().get_urls(),]
+
+    # Gets all entered customization options for the listing for display
+    def customization_options(self, request):
+        product_id = request.GET.get("product_id")
+        options = CustomizationOption.objects.filter(
+            custom_instance__product_link_id=product_id
+        ).order_by("name")
+        return JsonResponse([
+            {"id": option.pk, "text": str(option)}
+            for option in options
+        ], safe=False)
+
+    # Displays only the first customization alphabetically for the Listing
     def get_queryset(self, request):
         return (
             super().get_queryset(request)

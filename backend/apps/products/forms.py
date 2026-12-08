@@ -1,5 +1,5 @@
 from django import forms
-from .models import Product, CustomizationInstance, CustomizationOption
+from .models import Product, CustomizationInstance, CustomizationOption, Listing
 
 def clear_header_if_inactive(cleaned_data):
     active = cleaned_data.get("is_active")
@@ -55,29 +55,32 @@ class ProductForm(forms.ModelForm):
         }
 
 class ListingForm(forms.ModelForm):
+    class Meta:
+        model = Listing
+        fields = "__all__"
+        widgets = {
+            "title": forms.TextInput(attrs={"size": 200}),
+        }
+
+    # Makes customizations dynamic based on what product is selected
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.is_bound:
+            product_id = self.data.get("product")
+        else:
+            product_id = self.instance.product_id
+
+        if product_id:
+            self.fields["customizations"].queryset = (CustomizationOption.objects.filter(custom_instance__product_link_id=product_id))
+        else:
+            self.fields["customizations"].queryset = CustomizationOption.objects.none()
+        
+    # Checks that a listing wasn't reactivated while the associated product is inactive
     def clean(self):
         cleaned_data = super().clean()
         check_parent_status(self, cleaned_data, 'product', 'is_active', "The product must be active when this listing is active.")
         return cleaned_data
-    class Meta:
-        model = Product
-        fields = "__all__"
-        widgets = {
-            "title": forms.TextInput(attrs={"size": 200}),
-    }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        product_id = self.instance.product_id
-
-        if product_id:
-            self.fields["customizations"].queryset = (
-                CustomizationOption.objects
-                .filter(custom_instance__product_link_id=product_id)
-            )
-        else:
-            self.fields["customizations"].queryset = CustomizationOption.objects.none()
 
 class CustomizationInstanceForm(forms.ModelForm):
     class Meta:
