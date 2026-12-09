@@ -2,8 +2,8 @@ from django.contrib import admin, messages
 from django.db.models import Count, Prefetch
 from django.http import JsonResponse
 from django.urls import path
-from .models import ProductImage, Product, ProductClass, ProductType, Sale, SeasonalPromo, CustomizationInstance, CustomizationOption, Listing
-from .forms import ProductClassForm, ProductTypeForm, ProductForm, CustomizationInstanceForm, ListingForm
+from .models import ProductImage, Product, ProductClass, ProductType, Sale, SeasonalPromo, CustomizationInstance, CustomizationOption, Listing, FreeTextInstance
+from .forms import ProductClassForm, ProductTypeForm, ProductForm, CustomizationInstanceForm, ListingForm, FreeTextInstanceForm, ProductFilteringInlineFormSet
 import nested_admin
 
 def deactivate_listings(inactive_product):
@@ -26,9 +26,15 @@ class CustomizationOptionInline(nested_admin.NestedTabularInline):
 class CustomizationInstanceInline(nested_admin.NestedTabularInline):
     model = CustomizationInstance
     form = CustomizationInstanceForm
+    formset = ProductFilteringInlineFormSet
     extra = 1
     inlines = [CustomizationOptionInline]
 
+class FreeTextInstanceInline(nested_admin.NestedTabularInline):
+    model = FreeTextInstance
+    form = FreeTextInstanceForm
+    formset = ProductFilteringInlineFormSet
+    extra = 1
 
 @admin.register(Product)
 class ProductAdmin(nested_admin.NestedModelAdmin):
@@ -38,7 +44,7 @@ class ProductAdmin(nested_admin.NestedModelAdmin):
         ('Product Info', {'fields': ('internal_name', 'title', 'description', 'price', 'is_active')}),
         ('Categories', {'fields': ('categories', 'subcategories')}),
     )
-    inlines = [CustomizationInstanceInline, ProductImageInline]
+    inlines = [FreeTextInstanceInline, CustomizationInstanceInline, ProductImageInline]
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(

@@ -1,5 +1,6 @@
 from django import forms
-from .models import Product, CustomizationInstance, CustomizationOption, Listing, ProductImage
+from django.forms.models import BaseInlineFormSet
+from .models import Product, CustomizationInstance, CustomizationOption, Listing, ProductImage, FreeTextInstance
 
 def clear_header_if_inactive(cleaned_data):
     active = cleaned_data.get("is_active")
@@ -93,10 +94,10 @@ class CustomizationInstanceForm(forms.ModelForm):
         model = CustomizationInstance
         fields = "__all__"
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, product = None, **kwargs):
         super().__init__(*args, **kwargs)
 
-        product_id = self.instance.product_link_id
+        product_id = product or self.instance.product_link_id
 
         if product_id:
             self.fields["required_option_id"].queryset = (
@@ -106,3 +107,28 @@ class CustomizationInstanceForm(forms.ModelForm):
             )
         else:
             self.fields["required_option_id"].queryset = CustomizationOption.objects.none()
+
+
+class FreeTextInstanceForm(forms.ModelForm):
+    class Meta:
+        model = FreeTextInstance
+        fields = "__all__"
+
+    def __init__(self, *args, product = None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        product_id = product or self.instance.product_link_id
+
+        if product_id:
+            self.fields["required_option_id"].queryset = (
+                CustomizationOption.objects
+                .filter(custom_instance__product_link_id=product_id)
+            )
+        else:
+            self.fields["required_option_id"].queryset = CustomizationOption.objects.none()
+
+class ProductFilteringInlineFormSet(BaseInlineFormSet):
+    def get_form_kwargs(self, index):
+        kwargs = super().get_form_kwargs(index)
+        kwargs["product"] = self.instance.pk
+        return kwargs
