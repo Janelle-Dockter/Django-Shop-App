@@ -1,3 +1,140 @@
-export default function Products() {
-  return <h1>Products Page</h1>;
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { getListings } from "../../services/products/listings";
+import { getCategories } from "../../services/products/categories";
+import "./Products.css";
+
+export default function ProductsPage() {
+  const [listings, setListings] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [subcategories, setSubcategories] = useState([]);
+  const [categoryId, setCategoryId] = useState("");
+  const [subcategoryId, setSubcategoryId] = useState("");
+  const [sortBy, setSortBy] = useState("price-low");
+  const [error, setError] = useState("");
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    Promise.all([getListings(), getCategories()])
+      .then(([listingData, categoryData]) => {
+        setListings(listingData);
+        setCategories(categoryData.categories);
+        setSubcategories(categoryData.subcategories);
+        setCategoryId(searchParams.get("category") ?? "");
+        setSubcategoryId(searchParams.get("subcategory") ?? "");
+      })
+      .catch(() => setError("Could not load listings and categories."));
+  }, []);
+
+  const visibleListings = useMemo(() => {
+    const filtered = listings.filter((item) => {
+      const matchesCategory =
+        !categoryId || item.categories?.includes(Number(categoryId));
+      const matchesSubcategory =
+        !subcategoryId || item.subcategories?.includes(Number(subcategoryId));
+
+      return matchesCategory && matchesSubcategory;
+    });
+
+    return filtered.sort((a, b) => {
+      if (sortBy === "price-low") return Number(a.price) - Number(b.price);
+      if (sortBy === "price-high") return Number(b.price) - Number(a.price);
+    });
+  }, [listings, categoryId, subcategoryId, sortBy]);
+
+  const visibleSubcategories = useMemo(() => {
+    if (!categoryId) return subcategories;
+
+    return subcategories.filter(
+      (subcategory) => Number(subcategory.parent) === Number(categoryId)
+    );
+  }, [subcategories, categoryId]);
+
+  if (error) return <p>{error}</p>;
+
+  return (
+    <main className="products-page">
+      <aside className="filters">
+        <h2>Filters</h2>
+
+        <label htmlFor="category">Category</label>
+        <select
+          id="category"
+          value={categoryId}
+          onChange={(event) => {
+            setCategoryId(event.target.value);
+            setSubcategoryId("");
+          }}
+        >
+          <option value="">All Categories</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>{category.name}</option>
+          ))}
+        </select>
+
+        <label htmlFor="subcategory">Subcategory</label>
+        <select
+          id="subcategory"
+          value={subcategoryId}
+          onChange={(event) => setSubcategoryId(event.target.value)}
+        >
+          <option value="">All Subcategories</option>
+          {visibleSubcategories.map((subcategory) => (
+            <option key={subcategory.id} value={subcategory.id}>{subcategory.name}</option>
+          ))}
+        </select>
+
+        <label htmlFor="sort">Sort by</label>
+        <select
+          id="sort"
+          value={sortBy}
+          onChange={(event) => setSortBy(event.target.value)}
+        >
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+        </select>
+      </aside>
+
+      <section className="products">
+        <p className="results-count">
+          {visibleListings.length} listings
+        </p>
+
+        <div className="product-grid">
+          {visibleListings.map((listing, index) => {
+            const cover = listing.cover_photo?.image;
+            const hover = listing.hover_photo?.image || cover;
+
+            return (
+              <article
+                className="product-card"
+                key={listing.id ?? `generated-${listing.product}-${index}`}
+              >
+                <div className="product-image">
+                  {cover && (
+                    <img
+                      src={cover}
+                      alt={listing.title}
+                      className="cover-image"
+                    />
+                  )}
+                  {hover && (
+                    <img
+                      src={hover}
+                      alt=""
+                      aria-hidden="true"
+                      className="hover-image"
+                    />
+                  )}
+                </div>
+                <h3>{listing.title}</h3>
+                <p>${Number(listing.price).toFixed(2)}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </main>
+  );
 }
