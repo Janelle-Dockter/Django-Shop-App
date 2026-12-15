@@ -1,6 +1,6 @@
 from django import forms
 from django.forms.models import BaseInlineFormSet
-from .models import Product, CustomizationInstance, CustomizationOption, Listing, ProductImage, FreeTextInstance
+from .models import Product, CustomizationInstance, CustomizationOption, Listing, ProductImage, FreeTextInstance, ImageUploadInstance
 
 def clear_header_if_inactive(cleaned_data):
     active = cleaned_data.get("is_active")
@@ -75,17 +75,24 @@ class ListingForm(forms.ModelForm):
         if product_id:
             customization_options = (CustomizationOption.objects.filter(custom_instance__product_link_id=product_id))
             images = ProductImage.objects.filter(product_id=product_id)
+            categories = self.fields["categories"].queryset.filter(products__id=product_id).distinct()
+            subcategories = self.fields["subcategories"].queryset.filter(products__id=product_id).distinct()
         else:
             customization_options = CustomizationOption.objects.none()
             images = ProductImage.objects.none()
+            categories = self.fields["categories"].queryset.none()
+            subcategories = self.fields["subcategories"].queryset.none()
         
         self.fields["customizations"].queryset = customization_options
         self.fields["cover_photo"].queryset = images
         self.fields["hover_photo"].queryset = images
+        self.fields["categories"].queryset = categories
+        self.fields["subcategories"].queryset = subcategories
         
     # Checks that a listing wasn't reactivated while the associated product is inactive
     def clean(self):
         cleaned_data = super().clean()
+        self.was_category_added = add_category_from_subcategory(cleaned_data)
         check_parent_status(self, cleaned_data, 'product', 'is_active', "The product must be active when this listing is active.")
         return cleaned_data
 
@@ -112,6 +119,24 @@ class CustomizationInstanceForm(forms.ModelForm):
 class FreeTextInstanceForm(forms.ModelForm):
     class Meta:
         model = FreeTextInstance
+        fields = "__all__"
+
+    def __init__(self, *args, product = None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        product_id = product or self.instance.product_link_id
+
+        if product_id:
+            self.fields["required_option_id"].queryset = (
+                CustomizationOption.objects
+                .filter(custom_instance__product_link_id=product_id)
+            )
+        else:
+            self.fields["required_option_id"].queryset = CustomizationOption.objects.none()
+
+class ImageUploadInstanceForm(forms.ModelForm):
+    class Meta:
+        model = ImageUploadInstance
         fields = "__all__"
 
     def __init__(self, *args, product = None, **kwargs):

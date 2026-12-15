@@ -2,8 +2,8 @@ from django.contrib import admin, messages
 from django.db.models import Count, Prefetch
 from django.http import JsonResponse
 from django.urls import path
-from .models import ProductImage, Product, ProductClass, ProductType, Sale, SeasonalPromo, CustomizationInstance, CustomizationOption, Listing, FreeTextInstance
-from .forms import ProductClassForm, ProductTypeForm, ProductForm, CustomizationInstanceForm, ListingForm, FreeTextInstanceForm, ProductFilteringInlineFormSet
+from .models import ProductImage, Product, ProductClass, ProductType, Sale, SeasonalPromo, CustomizationInstance, CustomizationOption, Listing, FreeTextInstance, ImageUploadInstance
+from .forms import ProductClassForm, ProductTypeForm, ProductForm, CustomizationInstanceForm, ListingForm, FreeTextInstanceForm, ProductFilteringInlineFormSet, ImageUploadInstanceForm
 import nested_admin
 
 def deactivate_listings(inactive_product):
@@ -36,15 +36,21 @@ class FreeTextInstanceInline(nested_admin.NestedTabularInline):
     formset = ProductFilteringInlineFormSet
     extra = 1
 
+class ImageUploadInstanceInline(nested_admin.NestedTabularInline):
+    model = ImageUploadInstance
+    form = ImageUploadInstanceForm
+    formset = ProductFilteringInlineFormSet
+    extra = 1
+
 @admin.register(Product)
 class ProductAdmin(nested_admin.NestedModelAdmin):
     form = ProductForm
-    list_display = ("internal_name", "title", "price", "category_count", "subcategory_count", "is_active")
+    list_display = ("internal_name", "title", "price", "category_count", "subcategory_count", "is_active", "updated_at")
     fieldsets = (
         ('Product Info', {'fields': ('internal_name', 'title', 'description', 'price', 'is_active')}),
         ('Categories', {'fields': ('categories', 'subcategories')}),
     )
-    inlines = [FreeTextInstanceInline, CustomizationInstanceInline, ProductImageInline]
+    inlines = [FreeTextInstanceInline, ImageUploadInstanceInline, CustomizationInstanceInline, ProductImageInline]
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
@@ -72,11 +78,12 @@ class ProductAdmin(nested_admin.NestedModelAdmin):
 @admin.register(Listing)
 class ListingAdmin(admin.ModelAdmin):
     form = ListingForm
-    list_display = ('title', 'product', 'first_customization', 'is_active')
+    list_display = ('title', 'product', 'first_customization', 'is_active', "updated_at")
+    readonly_fields = ("created_at", "updated_at")
 
     # Makes customization options & image options more responsive to changing product selections
     class Media:
-        js = ("admin/js/listing_customizations.js", "admin/js/listing_images.js")
+        js = ("admin/js/listing_customizations.js", "admin/js/listing_images.js", "admin/js/listing_categories.js", "admin/js/listing_subcategories.js")
     def get_urls(self):
         return [
             path(
@@ -88,6 +95,16 @@ class ListingAdmin(admin.ModelAdmin):
                 "image-options/",
                 self.admin_site.admin_view(self.image_options),
                 name="listing_image_options",
+            ), 
+            path(
+                "categories/",
+                self.admin_site.admin_view(self.category_options),
+                name="listing_categories",
+            ), 
+            path(
+                "subcategories/",
+                self.admin_site.admin_view(self.subcategory_options),
+                name="listing_subcategories",
             ), 
             *super().get_urls(),
         ]
@@ -114,6 +131,40 @@ class ListingAdmin(admin.ModelAdmin):
             for image in images
         ], safe=False)
 
+    def category_options(self, request):
+        product_id = request.GET.get("product_id")
+
+        if not product_id:
+            return JsonResponse([], safe=False)
+
+        product = Product.objects.filter(pk=product_id).first()
+        if product is None:
+            return JsonResponse([], safe=False)
+
+        categories = product.categories.all().order_by("name")
+
+        return JsonResponse([
+            {"id": category.pk, "text": str(category)}
+            for category in categories
+        ], safe=False)
+
+    def subcategory_options(self, request):
+        product_id = request.GET.get("product_id")
+
+        if not product_id:
+            return JsonResponse([], safe=False)
+
+        product = Product.objects.filter(pk=product_id).first()
+        if product is None:
+            return JsonResponse([], safe=False)
+
+        subcategories = product.subcategories.all().order_by("name")
+
+        return JsonResponse([
+            {"id": subcategory.pk, "text": str(subcategory)}
+            for subcategory in subcategories
+        ], safe=False)
+
     # Displays only the first customization alphabetically for the Listing
     def get_queryset(self, request):
         return (
@@ -128,6 +179,12 @@ class ListingAdmin(admin.ModelAdmin):
     def first_customization(self, obj):
         options = obj.ordered_customizations
         return options[0] if options else "—"
+
+    def save_model(self, request, obj, form, change):
+            was_category_added = getattr(form, "was_category_added", False)
+            super().save_model(request, obj, form, change)
+            if was_category_added:
+                self.message_user(request, f"Category was added to saved listing to match subcategories.", level = messages.INFO)
 
 @admin.register(ProductClass)
 class ProductClassAdmin(admin.ModelAdmin):

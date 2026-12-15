@@ -17,7 +17,7 @@ class CustomizationInstance(models.Model):
 class CustomizationOption(models.Model):
     name = models.CharField(max_length=200)
     price_increase = models.DecimalField(max_digits=8, decimal_places=2,default=0)
-    image = models.ImageField(upload_to="products/custom-images/specific", null = True, blank = True,)
+    image = models.ImageField(upload_to="products/custom-images/specific", null = True, blank = True)
     custom_instance = models.ForeignKey('products.CustomizationInstance', on_delete = models.CASCADE, related_name = 'options')
     def __str__(self):
         return self.name
@@ -27,6 +27,14 @@ class FreeTextInstance(models.Model):
     product_link = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'free_text_entries')
     required_option_id = models.ForeignKey('products.CustomizationOption', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'dependencies_free_text')
     max_entry_size = models.DecimalField(max_digits=4, decimal_places=0,default=0)
+    image = models.ImageField(upload_to="products/custom-images/free-text", null = True, blank = True)
+    def __str__(self):
+        return self.display_name
+
+class ImageUploadInstance(models.Model):
+    display_name = models.CharField(max_length=200)
+    product_link = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'image_entries')
+    required_option_id = models.ForeignKey('products.CustomizationOption', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'dependencies_images')
     def __str__(self):
         return self.display_name
 
@@ -36,8 +44,10 @@ class Product(models.Model):
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=8, decimal_places=2,default=0)
     is_active = models.BooleanField(default=True)
-    categories = models.ManyToManyField('products.ProductClass', related_name = 'categories', blank = True)
-    subcategories = models.ManyToManyField('products.ProductType', related_name = 'subcategories', blank = True)
+    categories = models.ManyToManyField('products.ProductClass', related_name = 'products', blank = True)
+    subcategories = models.ManyToManyField('products.ProductType', related_name = 'products', blank = True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     def __str__(self):
         return self.internal_name
 
@@ -45,9 +55,13 @@ class Listing(models.Model):
     title = models.CharField(max_length=250)
     product = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'listings')
     is_active = models.BooleanField(default=True)
-    customizations = models.ManyToManyField('products.CustomizationOption', related_name = 'customizations', blank = True)
+    categories = models.ManyToManyField('products.ProductClass', related_name = 'listings', blank = True)
+    subcategories = models.ManyToManyField('products.ProductType', related_name = 'listings', blank = True)
+    customizations = models.ManyToManyField('products.CustomizationOption', related_name = 'listings', blank = True)
     cover_photo = models.ForeignKey('products.ProductImage', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'listing_covers')
     hover_photo = models.ForeignKey('products.ProductImage', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'listing_hovers')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     def __str__(self):
             return self.title
 

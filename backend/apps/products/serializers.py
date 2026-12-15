@@ -55,7 +55,13 @@ class ListingSerializer(serializers.ModelSerializer):
         return total
 
     def get_categories(self, listing):
-        return [category.pk for category in listing.product.categories.all()]
+        categories = (list(listing.categories.all()) if listing.pk is not None else [])
+        if not categories:
+            categories = list(listing.product.categories.all())
+        return [category.pk for category in categories]
 
     def get_subcategories(self, listing):
-        return [subcategory.pk for subcategory in listing.product.subcategories.all()]
+        subcategories = (list(listing.subcategories.all()) if listing.pk is not None else [])
+        if not subcategories:
+            subcategories = list(listing.product.subcategories.all())
+        return [subcategory.pk for subcategory in subcategories]

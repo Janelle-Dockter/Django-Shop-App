@@ -34,7 +34,9 @@ class ListingView(ListAPIView):
                 product = product,
                 is_active = product.is_active,
                 cover_photo = photos[0],
-                hover_photo = photos[1] if len(photos) > 1 else None
+                hover_photo = photos[1] if len(photos) > 1 else None,
+                created_at = product.created_at,
+                updated_at = product.updated_at
             ))
 
         return listings + generated_listings
