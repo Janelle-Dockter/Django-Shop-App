@@ -1,7 +1,7 @@
 import './Home.css';
-import HomepageBanner from '../../components/common/banners/HomepageBanner';
-import HomepageBlockColor from '../../components/common/banners/HomepageBlockColor';
-import HomepageButtons from '../../components/common/banners/HomepageButtonImage';
+import HomepageBanner from './components/HomepageBanner';
+import HomepageBlockColor from './components/HomepageBlockColor';
+import HomepageButtons from './components/HomepageButtonImage';
 import { useMemo, useCallback, useState } from 'react';
 
 export default function Home() {
