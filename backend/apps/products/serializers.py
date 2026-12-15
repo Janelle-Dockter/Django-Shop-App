@@ -38,6 +38,7 @@ class ListingSerializer(serializers.ModelSerializer):
             "hover_photo",
             "categories",
             "subcategories",
+            "created_at"
         )
 
     def get_customizations(self, listing):

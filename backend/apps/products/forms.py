@@ -10,6 +10,14 @@ def clear_header_if_inactive(cleaned_data):
         return True
     return False
 
+def clear_header_if_orphaned(cleaned_data):
+    parent = cleaned_data.get("parent")
+    is_header = cleaned_data.get("is_header_category")
+    if parent is None and is_header:
+        cleaned_data["is_header_category"] = False
+        return True
+    return False
+
 def check_parent_status(self, cleaned_data, parent_name, status_name, error_message):
     status = cleaned_data.get(status_name)
     parent = cleaned_data.get(parent_name)
@@ -38,7 +46,7 @@ class ProductClassForm(forms.ModelForm):
 class ProductTypeForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
-        self.was_header_cleared = clear_header_if_inactive(cleaned_data)
+        self.was_header_cleared = clear_header_if_inactive(cleaned_data) or clear_header_if_orphaned(cleaned_data)
         check_parent_status(self, cleaned_data, 'parent', 'is_active', "The parent category must be active when this subcatgory is active.")
         check_parent_status(self, cleaned_data, 'parent', 'is_header_category', "The parent category must be a header when this subcatgory is a header.")
         return cleaned_data

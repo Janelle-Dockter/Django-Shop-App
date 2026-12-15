@@ -1,8 +1,10 @@
+console.log("listing_subcategories.js loaded");
 document.addEventListener("DOMContentLoaded", () => {
+  console.log("product changed; loading subcategories");
   const product = document.getElementById("id_product");
   const subcategories = document.getElementById("id_subcategories");
 
-  if (!product || !categories) return;
+  if (!product || !subcategories) return;
 
   product.addEventListener("change", async () => {
     subcategories.replaceChildren();

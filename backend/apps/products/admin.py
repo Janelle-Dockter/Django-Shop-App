@@ -45,7 +45,7 @@ class ImageUploadInstanceInline(nested_admin.NestedTabularInline):
 @admin.register(Product)
 class ProductAdmin(nested_admin.NestedModelAdmin):
     form = ProductForm
-    list_display = ("internal_name", "title", "price", "category_count", "subcategory_count", "is_active", "updated_at")
+    list_display = ("internal_name", "title", "price", "category_count", "subcategory_count", "listing_count", "is_active", "updated_at")
     fieldsets = (
         ('Product Info', {'fields': ('internal_name', 'title', 'description', 'price', 'is_active')}),
         ('Categories', {'fields': ('categories', 'subcategories')}),
@@ -55,7 +55,8 @@ class ProductAdmin(nested_admin.NestedModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
             _category_count=Count("categories", distinct=True),
-            _subcategory_count=Count("subcategories", distinct=True)
+            _subcategory_count=Count("subcategories", distinct=True),
+            _listing_count=Count("listings", distinct=True),
         )
     @admin.display(description="Categories")
     def category_count(self, obj):
@@ -63,6 +64,9 @@ class ProductAdmin(nested_admin.NestedModelAdmin):
     @admin.display(description="Subcategories")
     def subcategory_count(self, obj):
         return obj._subcategory_count
+    @admin.display(description="Listings", ordering="_listing_count")
+    def listing_count(self, obj):
+        return obj._listing_count
 
     def save_model(self, request, obj, form, change):
         was_category_added = getattr(form, "was_category_added", False)
@@ -79,11 +83,25 @@ class ProductAdmin(nested_admin.NestedModelAdmin):
 class ListingAdmin(admin.ModelAdmin):
     form = ListingForm
     list_display = ('title', 'product', 'first_customization', 'is_active', "updated_at")
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = ("created_at", "updated_at", "product_title")
+    fields = (
+        "title",
+        "product",
+        "product_title",
+        "is_active",
+        "categories",
+        "subcategories",
+        "customizations",
+        "cover_photo",
+        "hover_photo",
+        "created_at",
+        "updated_at"
+    )
 
     # Makes customization options & image options more responsive to changing product selections
     class Media:
-        js = ("admin/js/listing_customizations.js", "admin/js/listing_images.js", "admin/js/listing_categories.js", "admin/js/listing_subcategories.js")
+        js_prefix = "admin/js/listing_"
+        js = ("admin/js/listing_customizations.js", "admin/js/listing_images.js", "admin/js/listing_categories.js", "admin/js/listing_subcategories.js", "admin/js/listing_product_title.js")
     def get_urls(self):
         return [
             path(
@@ -106,6 +124,11 @@ class ListingAdmin(admin.ModelAdmin):
                 self.admin_site.admin_view(self.subcategory_options),
                 name="listing_subcategories",
             ), 
+            path(
+                "product-title/",
+                self.admin_site.admin_view(self.product_title_options),
+                name="listing_product_title",
+            ),
             *super().get_urls(),
         ]
 
@@ -165,6 +188,10 @@ class ListingAdmin(admin.ModelAdmin):
             for subcategory in subcategories
         ], safe=False)
 
+    def product_title_options(self, request):
+        product = Product.objects.filter(pk=request.GET.get("product_id")).only("title").first()
+        return JsonResponse({"title": product.title if product else ""})
+
     # Displays only the first customization alphabetically for the Listing
     def get_queryset(self, request):
         return (
@@ -180,6 +207,12 @@ class ListingAdmin(admin.ModelAdmin):
         options = obj.ordered_customizations
         return options[0] if options else "—"
 
+    @admin.display(description="Product Title")
+    def product_title(self, obj):
+        if not obj or not obj.product_id:
+            return "—"
+        return obj.product.title
+
     def save_model(self, request, obj, form, change):
             was_category_added = getattr(form, "was_category_added", False)
             super().save_model(request, obj, form, change)
@@ -189,7 +222,10 @@ class ListingAdmin(admin.ModelAdmin):
 @admin.register(ProductClass)
 class ProductClassAdmin(admin.ModelAdmin):
     form = ProductClassForm
-    list_display = ('name', 'is_header_category', 'is_active')
+    list_display = ('name', 'subcategory_count', 'is_header_category', 'is_active')
+    
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_subcategory_count=Count("subcategories", distinct=True))
 
     def save_model(self, request, obj, form, change):
         was_active = form.initial.get("is_active", False)
@@ -208,6 +244,10 @@ class ProductClassAdmin(admin.ModelAdmin):
                 if count:
                     self.message_user(request, f"Removed headers of {count} active product type(s) with {obj.name} as parent.", level = messages.INFO)
 
+    @admin.display(description="Subcategories", ordering="_subcategory_count")
+    def subcategory_count(self, obj):
+        return obj._subcategory_count
+
 @admin.register(ProductType)
 class ProductTypeAdmin(admin.ModelAdmin):
     form = ProductTypeForm
@@ -217,7 +257,7 @@ class ProductTypeAdmin(admin.ModelAdmin):
         was_header_cleared = getattr(form, "was_header_cleared", False)
         super().save_model(request, obj, form, change)
         if was_header_cleared:
-            self.message_user(request, f"Inactive {obj.name} subcategory was also removed from headers", level = messages.INFO)
+            self.message_user(request, f"Inactive or orphaned {obj.name} subcategory was also removed from headers", level = messages.INFO)
 
 @admin.register(Sale)
 class SaleAdmin(admin.ModelAdmin):
