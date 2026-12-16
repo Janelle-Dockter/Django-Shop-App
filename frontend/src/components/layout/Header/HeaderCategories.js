@@ -52,9 +52,9 @@ export default function HeaderCategories() {
                 
                 return (
                     <React.Fragment key={category.id}>
-                        <NavDropdown.Item href={`/products?category=${encodeURIComponent(category.id)}`}>{category.name}</NavDropdown.Item>
+                        <NavDropdown.Item href={`/listings?category=${encodeURIComponent(category.id)}`}>{category.name}</NavDropdown.Item>
                         {categorySubcategories.map((subcategory) => (
-                            <NavDropdown.Item className="subcategory" key={subcategory.id} href={`/products?subcategory=${encodeURIComponent(subcategory.id)}`}>
+                            <NavDropdown.Item className="subcategory" key={subcategory.id} href={`/listings?subcategory=${encodeURIComponent(subcategory.id)}`}>
                                 {subcategory.name}
                             </NavDropdown.Item>
                         ))}

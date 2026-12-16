@@ -52,12 +52,12 @@ export default function Listings({ fetchListings }) {
     );
   }, [subcategories, categoryId]);
 
-  if (error) return <p>{error}</p>;
+  if (error) return <p style={{ marginLeft: "1rem" }}>{error}</p>;
 
   return (
     <main className="products-page">
       <aside className="filters">
-        <h2>Filters</h2>
+        <h2 className="filter-title">Filters</h2>
 
         <label htmlFor="category">Category</label>
         <select

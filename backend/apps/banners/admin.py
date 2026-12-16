@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import HomepageBanner, HomepageBlockColor, HomepageButtonPicture
+from .models import HomepageBanner, HomepageBlockColor, HomepageButtonPicture, SalesPageBanner, SeasonalPageBanner
 from .forms import ColorChooserForm
 
 @admin.register(HomepageBanner)
@@ -19,3 +19,19 @@ class HomepageBlockColorAdmin(admin.ModelAdmin):
 class HomepageButtonPictureAdmin(admin.ModelAdmin):
     list_display = ('title', 'navigation_path', 'category_link', 'is_active')
     readonly_fields = ('navigation_path',)
+
+@admin.register(SalesPageBanner)
+class SalesPageBannerAdmin(admin.ModelAdmin):
+    list_display = ('title', 'description', 'is_banner')
+    fieldsets = (
+        (None, {'fields': ('title', 'description', 'is_banner')}),
+        ('Banner Image', {'fields': ('image',)}),
+    )
+
+@admin.register(SeasonalPageBanner)
+class SalesPageBannerAdmin(admin.ModelAdmin):
+    list_display = ('title', 'description', 'is_banner')
+    fieldsets = (
+        (None, {'fields': ('title', 'description', 'is_banner')}),
+        ('Banner Image', {'fields': ('image',)}),
+    )

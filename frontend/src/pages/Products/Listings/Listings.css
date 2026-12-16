@@ -13,6 +13,10 @@
   gap: 10px;
 }
 
+.filter-title {
+  font-size: 1.6rem;
+}
+
 .filters h2 {
   margin: 0 0 8px;
 }
