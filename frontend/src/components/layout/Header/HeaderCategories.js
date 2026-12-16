@@ -2,29 +2,39 @@ import { useEffect, useState } from 'react';
 import { Nav, NavDropdown } from 'react-bootstrap';
 import React from 'react';
 import { getCategories } from "../../../services/products/categories";
+import { getSalesListings, getSeasonalListings } from "../../../services/products/listings"
 import './Header.css';
 
 export default function HeaderCategories() {
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubategories] = useState([]);
+  const [sales, setSales] = useState([]);
+  const [seasonal, setSeasonal] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function loadCategories() {
+    async function loadHeaderData() {
       try {
-        const data = await getCategories();
+        const [categoryData, salesData, seasonalData] = await Promise.all([
+          getCategories(),
+          getSalesListings(),
+          getSeasonalListings()
+        ]);
         if (!cancelled) {
-          setCategories(data.categories);
-          setSubategories(data.subcategories);
+          setCategories(categoryData.categories);
+          setSubategories(categoryData.subcategories);
+          setSales(salesData);
+          setSeasonal(seasonalData);
         }
-      } 
+
+      }
       catch (error) {
         console.error('Error fetching header categories:', error);
       } 
     }
 
-    loadCategories();
+    loadHeaderData();
 
     return () => {
       cancelled = true;
@@ -35,8 +45,12 @@ export default function HeaderCategories() {
     <Nav className="me-auto">
         <NavDropdown title="Shop" id="basic-nav-dropdown">
             <NavDropdown.Item href="/listings">All Products</NavDropdown.Item>
-            <NavDropdown.Item href="/sale-listings">On Sale</NavDropdown.Item>
-            <NavDropdown.Item href="/seasonal-listings">Seasonal Items</NavDropdown.Item>
+            {sales.length > 0 && (
+              <NavDropdown.Item href="/sale-listings">On Sale</NavDropdown.Item>
+            )}
+            {seasonal.length > 0 && (
+              <NavDropdown.Item href="/seasonal-listings">Seasonal Items</NavDropdown.Item>
+            )}
             <NavDropdown.Divider />
             {categories
             .filter((c) => c.is_header_category)
