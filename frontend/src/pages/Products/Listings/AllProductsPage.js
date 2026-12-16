@@ -1,6 +1,6 @@
-import Listings from "./Listings";
-import { getSeasonalListings } from "../../../services/products/listings";
+import Listings from "./Components/Listings";
+import { getAllListings } from "../../../services/products/listings";
 
 export default function AllProductsPage() {
-  return <Listings fetchListings={getSeasonalListings} />;
+  return <Listings fetchListings={getAllListings} />;
 }

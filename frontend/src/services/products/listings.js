@@ -22,11 +22,9 @@ export function getAllListings() {
 }
 
 export function getSalesListings() {
-    return getListings(`${API_ENDPOINTS.products}/listings/`, listingsPromise);
-    //const listingsUrl = `${API_ENDPOINTS.products}/sales-listings/`; 
+    return getListings(`${API_ENDPOINTS.products}/sale-listings/`, salesListingsPromise);
 }
 
 export function getSeasonalListings() {
-    return getListings(`${API_ENDPOINTS.products}/listings/`, listingsPromise);
-    //const listingsUrl = `${API_ENDPOINTS.products}/seasonal-listings/`;
+    return getListings(`${API_ENDPOINTS.products}/seasonal-listings/`, seasonalListingsPromise);
 }

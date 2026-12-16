@@ -1,6 +1,6 @@
 from decimal import Decimal
 from rest_framework import serializers
-from .models import ProductClass, ProductType, Listing, ProductImage
+from .models import ProductClass, ProductType, Listing, ProductImage, Sale
 
 class ProductClassSerializer(serializers.ModelSerializer):
     class Meta:
@@ -20,6 +20,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
 class ListingSerializer(serializers.ModelSerializer):
     customizations = serializers.SerializerMethodField()
     price = serializers.SerializerMethodField()
+    sale_price = serializers.SerializerMethodField()
     cover_photo = ProductImageSerializer(read_only=True)
     hover_photo = ProductImageSerializer(read_only=True)
     categories = serializers.SerializerMethodField()
@@ -33,6 +34,7 @@ class ListingSerializer(serializers.ModelSerializer):
             "product",
             "is_active",
             "price",
+            "sale_price",
             "customizations",
             "cover_photo",
             "hover_photo",
@@ -54,6 +56,22 @@ class ListingSerializer(serializers.ModelSerializer):
                 Decimal("0.00"),
             )
         return total
+
+    def get_sale_price(self, listing):
+        price_with_customizations = self.get_price(listing)
+        product_base_price = listing.product.price
+        customization_price = price_with_customizations - product_base_price
+        sale = listing.product.sales.filter(is_active=True).order_by("pk").first()
+
+        if sale is None:
+            return None
+        if sale.sale_type == Sale.SaleType.FLAT:
+            return sale.amount + customization_price
+        if sale.sale_type == Sale.SaleType.DOLLAR:
+            return max(Decimal("0.00"), price_with_customizations - sale.amount)
+        if sale.sale_type == Sale.SaleType.PERCENT:
+            return max(Decimal("0.00"), price_with_customizations * (Decimal("1.00") - sale.amount / Decimal("100")))
+        return None
 
     def get_categories(self, listing):
         categories = (list(listing.categories.all()) if listing.pk is not None else [])

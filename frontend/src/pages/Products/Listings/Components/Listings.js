@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getCategories } from "../../../services/products/categories";
+import { getCategories } from "../../../../services/products/categories";
 import "./Listings.css";
 
 export default function Listings({ fetchListings }) {
@@ -131,7 +131,20 @@ export default function Listings({ fetchListings }) {
                   )}
                 </div>
                 <h3>{listing.title}</h3>
-                <p>${Number(listing.price).toFixed(2)}</p>
+                <div className="listing-price">
+                  {listing.sale_price != null ? (
+                    <>
+                      <span className="sale-price">
+                        ${Number(listing.sale_price).toFixed(2)}
+                      </span>
+                      <span className="regular-price">
+                        ${Number(listing.price).toFixed(2)}
+                      </span>
+                    </>
+                  ) : (
+                    <span>${Number(listing.price).toFixed(2)}</span>
+                  )}
+                </div>
               </article>
             );
           })}

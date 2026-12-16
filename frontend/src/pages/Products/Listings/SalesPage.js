@@ -1,4 +1,4 @@
-import Listings from "./Listings";
+import Listings from "./Components/Listings";
 import SalesPageBanner from "./Components/SalesPageBanner"
 import { getSalesListings } from "../../../services/products/listings";
 

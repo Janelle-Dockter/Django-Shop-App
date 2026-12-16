@@ -82,7 +82,7 @@ class ProductAdmin(nested_admin.NestedModelAdmin):
 @admin.register(Listing)
 class ListingAdmin(admin.ModelAdmin):
     form = ListingForm
-    list_display = ('title', 'product', 'first_customization', 'is_active', "updated_at")
+    list_display = ('title', 'product', 'first_customization', "category_override", 'is_active', "updated_at")
     readonly_fields = ("created_at", "updated_at", "product_title")
     fields = (
         "title",
@@ -196,17 +196,25 @@ class ListingAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
-            .prefetch_related(Prefetch(
-                "customizations",
-                queryset=CustomizationOption.objects.order_by("name"),
-                to_attr="ordered_customizations",
-            ))
+            .prefetch_related(
+                "categories",
+                "subcategories",
+                Prefetch(
+                    "customizations",
+                    queryset=CustomizationOption.objects.order_by("name"),
+                    to_attr="ordered_customizations",
+                )
+            )
         )
     @admin.display(description="First Customization")
     def first_customization(self, obj):
         options = obj.ordered_customizations
         return options[0] if options else "—"
 
+    @admin.display(description="Category Override", boolean=True)
+    def category_override(self, obj):
+        return bool(obj.categories.all()) or bool(obj.subcategories.all())
+    
     @admin.display(description="Product Title")
     def product_title(self, obj):
         if not obj or not obj.product_id:
@@ -261,8 +269,31 @@ class ProductTypeAdmin(admin.ModelAdmin):
 
 @admin.register(Sale)
 class SaleAdmin(admin.ModelAdmin):
-    list_display = ('tagline', 'amount', 'sale_type', 'is_active')
+    list_display = ('tagline', 'amount', 'sale_type', 'product_count', 'is_active')
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            _product_count=Count("products", distinct=True)
+        )
+
+    @admin.display(description="Product Count", ordering="_product_count")
+    def product_count(self, obj):
+        return obj._product_count
 
 @admin.register(SeasonalPromo)
 class SeasonalPromoAdmin(admin.ModelAdmin):
-    list_display = ('name', 'is_active')
+    list_display = ('name', 'product_count', 'listing_count', 'is_active')
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            _product_count=Count("products", distinct=True),
+            _listing_count=Count("listings", distinct=True)
+        )
+
+    @admin.display(description="Product Count", ordering="_product_count")
+    def product_count(self, obj):
+        return obj._product_count
+
+    @admin.display(description="Listing Count", ordering="_listing_count")
+    def listing_count(self, obj):
+        return obj._listing_count

@@ -1,5 +1,5 @@
 from rest_framework.generics import ListAPIView
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from .models import ProductClass, ProductType, Listing, Product, ProductImage
 from .serializers import ProductClassSerializer, ProductTypeSerializer, ListingSerializer
 
@@ -16,18 +16,18 @@ class ListingView(ListAPIView):
     serializer_class = ListingSerializer
 
     def get_queryset(self):
-        listings = list(Listing.objects.filter(is_active=True)
+        listings = list(Listing.objects.filter(is_active=True, cover_photo__isnull=False)
             .select_related("product", "cover_photo", "hover_photo")
             .prefetch_related("customizations", "product__categories", "product__subcategories")
         )
-
         products_without_listings = (Product.objects.filter(listings__isnull=True, images__isnull=False, is_active=True).distinct()
             .prefetch_related("categories", "subcategories", Prefetch("images", queryset=ProductImage.objects.only("id", "product_id", "image")))
         )
+        return self.build_listings(listings, products_without_listings)
 
+    def build_listings(self, listings, products):
         generated_listings = []
-
-        for product in products_without_listings:
+        for product in products:
             photos = list(product.images.all())
             generated_listings.append(Listing(
                 title = product.title,
@@ -38,5 +38,27 @@ class ListingView(ListAPIView):
                 created_at = product.created_at,
                 updated_at = product.updated_at
             ))
-
         return listings + generated_listings
+
+class SaleListingView(ListingView):
+    def get_queryset(self):
+        listings = list(Listing.objects.filter(is_active=True, cover_photo__isnull=False, product__sales__is_active=True)
+            .select_related("product", "cover_photo", "hover_photo")
+            .prefetch_related("customizations", "product__categories", "product__subcategories")
+        )
+        products_without_listings = (Product.objects.filter(listings__isnull=True, images__isnull=False, is_active=True, sales__is_active=True).distinct()
+            .prefetch_related("categories", "subcategories", Prefetch("images", queryset=ProductImage.objects.only("id", "product_id", "image")))
+        )
+        return self.build_listings(listings, products_without_listings)
+
+class SeasonalListingView(ListingView):
+    def get_queryset(self):
+        listings = list(Listing.objects.filter(is_active=True, cover_photo__isnull=False)
+            .filter(Q(seasonal_promos__is_active=True) | Q(product__seasonal_promos__is_active=True))
+            .select_related("product", "cover_photo", "hover_photo")
+            .prefetch_related("customizations", "product__categories", "product__subcategories")
+        )
+        products_without_listings = (Product.objects.filter(listings__isnull=True, images__isnull=False, is_active=True, seasonal_promos__is_active=True).distinct()
+            .prefetch_related("categories", "subcategories", Prefetch("images", queryset=ProductImage.objects.only("id", "product_id", "image")))
+        )
+        return self.build_listings(listings, products_without_listings)

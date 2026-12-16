@@ -28,6 +28,7 @@ class FreeTextInstance(models.Model):
     required_option_id = models.ForeignKey('products.CustomizationOption', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'dependencies_free_text')
     max_entry_size = models.DecimalField(max_digits=4, decimal_places=0,default=0)
     image = models.ImageField(upload_to="products/custom-images/free-text", null = True, blank = True)
+    is_required = models.BooleanField(default=False)
     def __str__(self):
         return self.display_name
 
@@ -35,6 +36,7 @@ class ImageUploadInstance(models.Model):
     display_name = models.CharField(max_length=200)
     product_link = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'image_entries')
     required_option_id = models.ForeignKey('products.CustomizationOption', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'dependencies_images')
+    is_required = models.BooleanField(default=False)
     def __str__(self):
         return self.display_name
 
@@ -92,18 +94,20 @@ class Sale(models.Model):
         DOLLAR = "DOLLAR", "Dollar Discount"
         FLAT = "FLAT", "Flat Rate"
     
-    tagline = models.CharField(max_length=20)
+    tagline = models.CharField(max_length=50)
     sale_type = models.CharField(
         max_length = 10,
         choices = SaleType.choices
     )
     amount = models.DecimalField(max_digits=8, decimal_places=2,default=0)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=False)
     products = models.ManyToManyField('products.Product', related_name = 'sales', blank = True)
 
 
 class SeasonalPromo(models.Model):
     name = models.CharField(max_length=200)
-    is_active = models.BooleanField(default=True)
+    products = models.ManyToManyField('products.Product', related_name = 'seasonal_promos', blank = True)
+    listings = models.ManyToManyField('products.Listing', related_name = 'seasonal_promos', blank = True)
+    is_active = models.BooleanField(default=False)
     def __str__(self):
         return self.name

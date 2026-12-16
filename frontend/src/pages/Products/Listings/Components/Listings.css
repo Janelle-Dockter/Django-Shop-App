@@ -99,3 +99,19 @@
     grid-column: 1 / -1;
   }
 }
+
+.listing-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.sale-price {
+  font-weight: 520;
+}
+
+.regular-price {
+  color: #666;
+  text-decoration: line-through;
+  font-size: 0.9em;
+}
