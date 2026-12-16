@@ -34,11 +34,18 @@ export default function HomepageButtons({ onLoadingChange }) {
     };
   }, [fetchUrl, onLoadingChange]);
 
+  const orderedButtons = [...buttons].sort((a, b) => {
+    const aHasNavigationPath = Boolean(a.navigation_path);
+    const bHasNavigationPath = Boolean(b.navigation_path);
+
+    return Number(bHasNavigationPath) - Number(aHasNavigationPath);
+  });
+
   return (
     <div className="homepage-buttons">
-        {buttons.map((button) => {
+        {orderedButtons.map((button) => {
           const nav_path = (button.category_link != null) ? 
-            `/products?category=${encodeURIComponent(button.category_link)}` : 
+            `/listings?category=${encodeURIComponent(button.category_link)}` : 
             button.navigation_path;
           
           return (

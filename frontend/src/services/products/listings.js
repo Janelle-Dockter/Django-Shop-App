@@ -2,18 +2,31 @@ import axios from "axios";
 import { API_ENDPOINTS } from "../../config"; 
 
 let listingsPromise;
+let salesListingsPromise;
+let seasonalListingsPromise;
 
-export function getListings() {
-    if (!listingsPromise) {
-        const listingsUrl = `${API_ENDPOINTS.products}/listings/`;
-
-        listingsPromise = axios.get(listingsUrl)
+function getListings(url, promise) {
+    if (!promise) {
+        promise = axios.get(url)
             .then((response) => response.data)
             .catch((error) => {
-                listingsPromise = undefined;
+                promise = undefined;
                 throw error;
             });
     }
+    return promise;
+}
 
-    return listingsPromise;
+export function getAllListings() {
+    return getListings(`${API_ENDPOINTS.products}/listings/`, listingsPromise);
+}
+
+export function getSalesListings() {
+    return getListings(`${API_ENDPOINTS.products}/listings/`, listingsPromise);
+    //const listingsUrl = `${API_ENDPOINTS.products}/sales-listings/`; 
+}
+
+export function getSeasonalListings() {
+    return getListings(`${API_ENDPOINTS.products}/listings/`, listingsPromise);
+    //const listingsUrl = `${API_ENDPOINTS.products}/seasonal-listings/`;
 }

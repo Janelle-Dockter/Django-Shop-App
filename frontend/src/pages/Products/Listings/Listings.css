@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 32px;
-  max-width: 1400px;
+  max-width: 1650px;
   margin: 0 auto;
   padding: 24px;
 }

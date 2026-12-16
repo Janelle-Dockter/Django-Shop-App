@@ -1,22 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getListings } from "../../services/products/listings";
-import { getCategories } from "../../services/products/categories";
-import "./Products.css";
+import { getCategories } from "../../../services/products/categories";
+import "./Listings.css";
 
-export default function ProductsPage() {
+export default function Listings({ fetchListings }) {
   const [listings, setListings] = useState([]);
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
   const [categoryId, setCategoryId] = useState("");
   const [subcategoryId, setSubcategoryId] = useState("");
-  const [sortBy, setSortBy] = useState("price-low");
+  const [sortBy, setSortBy] = useState("newest");
   const [error, setError] = useState("");
 
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
-    Promise.all([getListings(), getCategories()])
+    Promise.all([fetchListings(), getCategories()])
       .then(([listingData, categoryData]) => {
         setListings(listingData);
         setCategories(categoryData.categories);
@@ -38,6 +37,8 @@ export default function ProductsPage() {
     });
 
     return filtered.sort((a, b) => {
+      if (sortBy === "newest") return Date.parse(b.created_at) - Date.parse(a.created_at);
+      if (sortBy === "oldest") return Date.parse(a.created_at) - Date.parse(b.created_at);
       if (sortBy === "price-low") return Number(a.price) - Number(b.price);
       if (sortBy === "price-high") return Number(b.price) - Number(a.price);
     });
@@ -89,8 +90,9 @@ export default function ProductsPage() {
         <select
           id="sort"
           value={sortBy}
-          onChange={(event) => setSortBy(event.target.value)}
-        >
+          onChange={(event) => setSortBy(event.target.value)}>
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
           <option value="price-low">Price: Low to High</option>
           <option value="price-high">Price: High to Low</option>
         </select>

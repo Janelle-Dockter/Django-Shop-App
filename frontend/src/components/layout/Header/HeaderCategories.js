@@ -34,9 +34,9 @@ export default function HeaderCategories() {
   return (
     <Nav className="me-auto">
         <NavDropdown title="Shop" id="basic-nav-dropdown">
-            <NavDropdown.Item href="/products">All Products</NavDropdown.Item>
-            <NavDropdown.Item href="/products/sale">On Sale</NavDropdown.Item>
-            <NavDropdown.Item href="/products/seasonal">Seasonal Items</NavDropdown.Item>
+            <NavDropdown.Item href="/listings">All Products</NavDropdown.Item>
+            <NavDropdown.Item href="/sale-listings">On Sale</NavDropdown.Item>
+            <NavDropdown.Item href="/seasonal-listings">Seasonal Items</NavDropdown.Item>
             <NavDropdown.Divider />
             {categories
             .filter((c) => c.is_header_category)
@@ -61,10 +61,6 @@ export default function HeaderCategories() {
                     </React.Fragment>
                 );
             })}
-        </NavDropdown>
-        <NavDropdown title="Custom" id="basic-nav-dropdown">
-          <NavDropdown.Item href="/custom">Create Your Own Custom Design</NavDropdown.Item>
-          <NavDropdown.Item href="/contact/custom">Request a Custom Design</NavDropdown.Item>
         </NavDropdown>
         <NavDropdown title="Info" id="basic-nav-dropdown">
           <NavDropdown.Item href="/about">About Us</NavDropdown.Item>
