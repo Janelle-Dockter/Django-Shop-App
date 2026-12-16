@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Container, Nav, Navbar, NavDropdown, Form, Button, InputGroup, Row, Col } from 'react-bootstrap';
+import { Link } from "react-router-dom";
+import { Container, Navbar } from 'react-bootstrap';
 import './Header.css';
 import HeaderCategories from './HeaderCategories';
 import image from "../../../assets/images/artichoke.png";
@@ -10,7 +10,7 @@ export default function Header() {
     <header>
       <Navbar expand="lg" className="bg-body-tertiary justify-content-between">
         <Container fluid className="px-10">
-          <Navbar.Brand href="/home">
+          <Navbar.Brand as={Link} to="/home">
             <img
               alt="Artichoke Logo"
               src={image}

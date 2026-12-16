@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { getCategories } from "../../../../services/products/categories";
 import "./Listings.css";
 
-export default function Listings({ fetchListings }) {
+export default function Listings({ fetchListings, onLoadingChange }) {
   const [listings, setListings] = useState([]);
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
@@ -13,18 +13,40 @@ export default function Listings({ fetchListings }) {
   const [error, setError] = useState("");
 
   const [searchParams] = useSearchParams();
+  const categoryParam = searchParams.get("category") ?? "";
+  const subcategoryParam = searchParams.get("subcategory") ?? "";
 
   useEffect(() => {
-    Promise.all([fetchListings(), getCategories()])
-      .then(([listingData, categoryData]) => {
-        setListings(listingData);
-        setCategories(categoryData.categories);
-        setSubcategories(categoryData.subcategories);
-        setCategoryId(searchParams.get("category") ?? "");
-        setSubcategoryId(searchParams.get("subcategory") ?? "");
-      })
-      .catch(() => setError("Could not load listings and categories."));
-  }, []);
+    let cancelled = false;
+
+    async function loadListings() {
+      onLoadingChange?.(false);
+      try {
+        const [listingData, categoryData] = await Promise.all([fetchListings(), getCategories()]);
+        if (!cancelled) {
+          setListings(listingData);
+          setCategories(categoryData.categories);
+          setSubcategories(categoryData.subcategories);
+          setCategoryId(categoryParam);
+          setSubcategoryId(subcategoryParam);
+        }
+      }
+      catch {
+        if (!cancelled)
+          setError("Could not load listings and categories.")
+      }
+      finally {
+        if (!cancelled)
+          onLoadingChange?.(true)
+      }
+    }
+
+    loadListings();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchListings, onLoadingChange, categoryParam, subcategoryParam,]);
 
   const visibleListings = useMemo(() => {
     const filtered = listings.filter((item) => {

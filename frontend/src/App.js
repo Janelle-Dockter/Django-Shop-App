@@ -9,8 +9,8 @@ import SeasonalPage from './pages/Products/Listings/SeasonalPage'
 
 export default function App() {
   return (
-    <Layout>
-      <Router>
+    <Router>
+      <Layout>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/home" element={<Home />} />
@@ -20,8 +20,7 @@ export default function App() {
           <Route path="/sale-listings" element={<SalesPage />} />
           <Route path="/seasonal-listings" element={<SeasonalPage />} />
         </Routes>
-      </Router>
-    </Layout>
-    
+      </Layout>
+    </Router>
   );
 }

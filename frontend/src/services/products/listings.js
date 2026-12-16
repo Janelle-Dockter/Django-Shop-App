@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_ENDPOINTS } from "../../config"; 
+import { cachedRequest } from "../apiCache";
 
 let listingsPromise;
 let salesListingsPromise;
@@ -18,13 +19,19 @@ function getListings(url, promise) {
 }
 
 export function getAllListings() {
-    return getListings(`${API_ENDPOINTS.products}/listings/`, listingsPromise);
+    return cachedRequest("listings", () => {
+        return getListings(`${API_ENDPOINTS.products}/listings/`, listingsPromise);
+    });
 }
 
 export function getSalesListings() {
-    return getListings(`${API_ENDPOINTS.products}/sale-listings/`, salesListingsPromise);
+    return cachedRequest("sales-listings", () => {
+        return getListings(`${API_ENDPOINTS.products}/sale-listings/`, salesListingsPromise);
+    });
 }
 
 export function getSeasonalListings() {
-    return getListings(`${API_ENDPOINTS.products}/seasonal-listings/`, seasonalListingsPromise);
+    return cachedRequest("seasonal-listings", () => {
+        return getListings(`${API_ENDPOINTS.products}/seasonal-listings/`, seasonalListingsPromise);
+    });
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Nav, NavDropdown } from 'react-bootstrap';
 import React from 'react';
+import { Link } from "react-router-dom";
 import { getCategories } from "../../../services/products/categories";
 import { getSalesListings, getSeasonalListings } from "../../../services/products/listings"
 import './Header.css';
@@ -39,17 +40,17 @@ export default function HeaderCategories() {
     return () => {
       cancelled = true;
     };
-  });
+  }, []);
 
   return (
     <Nav className="me-auto">
         <NavDropdown title="Shop" id="basic-nav-dropdown">
-            <NavDropdown.Item href="/listings">All Products</NavDropdown.Item>
+            <NavDropdown.Item as={Link} to="/listings">All Products</NavDropdown.Item>
             {sales.length > 0 && (
-              <NavDropdown.Item href="/sale-listings">On Sale</NavDropdown.Item>
+              <NavDropdown.Item as={Link} to="/sale-listings">On Sale</NavDropdown.Item>
             )}
             {seasonal.length > 0 && (
-              <NavDropdown.Item href="/seasonal-listings">Seasonal Items</NavDropdown.Item>
+              <NavDropdown.Item as={Link} to="/seasonal-listings">Seasonal Items</NavDropdown.Item>
             )}
             <NavDropdown.Divider />
             {categories
@@ -66,7 +67,7 @@ export default function HeaderCategories() {
                 
                 return (
                     <React.Fragment key={category.id}>
-                        <NavDropdown.Item href={`/listings?category=${encodeURIComponent(category.id)}`}>{category.name}</NavDropdown.Item>
+                        <NavDropdown.Item as={Link} to={`/listings?category=${encodeURIComponent(category.id)}`}>{category.name}</NavDropdown.Item>
                         {categorySubcategories.map((subcategory) => (
                             <NavDropdown.Item className="subcategory" key={subcategory.id} href={`/listings?subcategory=${encodeURIComponent(subcategory.id)}`}>
                                 {subcategory.name}
@@ -77,20 +78,20 @@ export default function HeaderCategories() {
             })}
         </NavDropdown>
         <NavDropdown title="Info" id="basic-nav-dropdown">
-          <NavDropdown.Item href="/about">About Us</NavDropdown.Item>
-          <NavDropdown.Item href="/faq">Frequently Asked Questions</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/about">About Us</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/faq">Frequently Asked Questions</NavDropdown.Item>
           <NavDropdown.Divider />
-          <NavDropdown.Item href="/about/custom">Custom Order Policy</NavDropdown.Item>
-          <NavDropdown.Item href="/about/shipping">Shipping Policy</NavDropdown.Item>
-          <NavDropdown.Item href="/about/returns">Return Policy</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/about/custom">Custom Order Policy</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/about/shipping">Shipping Policy</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/about/returns">Return Policy</NavDropdown.Item>
         </NavDropdown>
         <NavDropdown title="Contact" id="basic-nav-dropdown">
-          <NavDropdown.Item href="/contact">Contact Us</NavDropdown.Item>
-          <NavDropdown.Item href="/contact/custom">Request Custom Design</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/contact">Contact Us</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/contact/custom">Request Custom Design</NavDropdown.Item>
           <NavDropdown.Divider />
-          <NavDropdown.Item href="/faq">Frequently Asked Questions</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/faq">Frequently Asked Questions</NavDropdown.Item>
         </NavDropdown>
-        <Nav.Link href="/reviews">Reviews</Nav.Link>
+        <Nav.Link as={Link} to="/reviews">Reviews</Nav.Link>
         <Nav.Link href="https://www.etsy.com/shop/ARTichokeCrafts" target="_blank">Etsy</Nav.Link>
     </Nav>
   );

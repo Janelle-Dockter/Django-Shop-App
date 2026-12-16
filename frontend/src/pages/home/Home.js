@@ -1,8 +1,8 @@
+import { useMemo, useCallback, useState } from 'react';
 import './Home.css';
 import HomepageBanner from './components/HomepageBanner';
 import HomepageBlockColor from './components/HomepageBlockColor';
 import HomepageButtons from './components/HomepageButtonImage';
-import { useMemo, useCallback, useState } from 'react';
 
 export default function Home() {
     const [isLoaded, setIsLoaded] = useState({

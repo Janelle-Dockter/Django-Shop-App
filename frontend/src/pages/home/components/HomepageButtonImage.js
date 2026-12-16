@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { Link } from "react-router-dom";
 import { API_BANNERS_URL } from '../../../config';
 import './HomepageButtonImage.css';
 
@@ -49,14 +50,14 @@ export default function HomepageButtons({ onLoadingChange }) {
             button.navigation_path;
           
           return (
-            <a href={nav_path} key={button.id} className="homepage-button">
+            <Link to={nav_path} key={button.id} className="homepage-button">
               <div className="circle-button">
                   <img src={button.image} alt={button.title} />
               </div>
               <div className="button-text">
                   {button.title}
               </div>
-            </a>
+            </Link>
           );
         })}
     </div>
