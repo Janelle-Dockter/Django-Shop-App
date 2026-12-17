@@ -66,7 +66,7 @@ export default function ProductPage() {
 
         <div className="product-thumbnails">
           {product.images?.map((image) => (
-            <button className="customization-image-button"
+            <button className="thumbnail-image-button"
               key={image.id}
               type="button"
               onClick={() => setSelectedImage(image.image)}

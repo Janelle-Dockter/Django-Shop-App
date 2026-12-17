@@ -29,6 +29,11 @@
   border-radius: 6px;
 }
 
+.thumbnail-image-button {
+  padding: 0;
+  border: 0;
+}
+
 .product-info {
   grid-column: 1 / -1;
   border-block: 1px solid #ddd;

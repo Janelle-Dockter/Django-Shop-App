@@ -110,7 +110,7 @@ class ImageUploadInstanceSerializer(serializers.ModelSerializer):
 class SaleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Sale
-        fields = ["id", "tagline", "sale_type", "amount", "is_active"]
+        fields = ["id", "sale_type", "amount", "is_active"]
 
 class ProductDetailSerializer(serializers.ModelSerializer):
     categories = ProductClassSerializer(many=True, read_only=True)

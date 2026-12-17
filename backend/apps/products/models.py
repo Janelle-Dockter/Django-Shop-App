@@ -9,7 +9,7 @@ class ProductImage(models.Model):
         return self.title
 
 class CustomizationInstance(models.Model):
-    display_name = models.CharField(max_length=200)
+    display_name = models.CharField(max_length=100)
     product_link = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'customizations')
     required_option_id = models.ForeignKey('products.CustomizationOption', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'dependencies')
     image = models.ImageField(upload_to="products/custom-images", null = True, blank = True)
@@ -17,7 +17,7 @@ class CustomizationInstance(models.Model):
         return self.display_name
 
 class CustomizationOption(models.Model):
-    name = models.CharField(max_length=200)
+    name = models.CharField(max_length=100)
     price_increase = models.DecimalField(max_digits=8, decimal_places=2,default=0)
     image = models.ImageField(upload_to="products/custom-images/specific", null = True, blank = True)
     custom_instance = models.ForeignKey('products.CustomizationInstance', on_delete = models.CASCADE, related_name = 'options')
@@ -25,7 +25,7 @@ class CustomizationOption(models.Model):
         return self.name
 
 class FreeTextInstance(models.Model):
-    display_name = models.CharField(max_length=200)
+    display_name = models.CharField(max_length=100)
     product_link = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'free_text_entries')
     required_option_id = models.ForeignKey('products.CustomizationOption', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'dependencies_free_text')
     max_entry_size = models.DecimalField(max_digits=4, decimal_places=0,default=0)
@@ -35,7 +35,7 @@ class FreeTextInstance(models.Model):
         return self.display_name
 
 class ImageUploadInstance(models.Model):
-    display_name = models.CharField(max_length=200)
+    display_name = models.CharField(max_length=100)
     product_link = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'image_entries')
     required_option_id = models.ForeignKey('products.CustomizationOption', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'dependencies_images')
     is_required = models.BooleanField(default=False)
@@ -70,7 +70,7 @@ class Listing(models.Model):
             return self.title
 
 class ProductClass(models.Model):
-    name = models.CharField(max_length=200)
+    name = models.CharField(max_length=30)
     is_header_category = models.BooleanField(default=True)
     is_active = models.BooleanField(default=True)
     class Meta:
@@ -80,7 +80,7 @@ class ProductClass(models.Model):
         return self.name
 
 class ProductType(models.Model):
-    name = models.CharField(max_length=200)
+    name = models.CharField(max_length=30)
     parent = models.ForeignKey('products.ProductClass', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'subcategories')
     is_header_category = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -96,7 +96,7 @@ class Sale(models.Model):
         DOLLAR = "DOLLAR", "Dollar Discount"
         FLAT = "FLAT", "Flat Rate"
     
-    tagline = models.CharField(max_length=50)
+    internal_name = models.CharField(max_length=50)
     sale_type = models.CharField(
         max_length = 10,
         choices = SaleType.choices

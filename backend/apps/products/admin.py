@@ -269,7 +269,7 @@ class ProductTypeAdmin(admin.ModelAdmin):
 
 @admin.register(Sale)
 class SaleAdmin(admin.ModelAdmin):
-    list_display = ('tagline', 'amount', 'sale_type', 'product_count', 'is_active')
+    list_display = ('internal_name', 'amount', 'sale_type', 'product_count', 'is_active')
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
