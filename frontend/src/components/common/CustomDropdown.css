@@ -1,0 +1,65 @@
+.filter-control {
+  width: 100%;
+}
+
+.filter-label {
+  display: block;
+  margin: 12px 0 8px 1rem;
+  font-size: 1em;
+}
+
+.filter-dropdown {
+  width: 100%;
+}
+
+.filter-dropdown .filter-dropdown-toggle,
+.filter-dropdown .filter-dropdown-toggle.btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 999px;
+  background-color: #999;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  box-shadow: none;
+}
+
+.filter-dropdown .filter-dropdown-toggle:hover,
+.filter-dropdown .filter-dropdown-toggle:focus,
+.filter-dropdown .filter-dropdown-toggle:active,
+.filter-dropdown.show > .filter-dropdown-toggle {
+  background-color: #666;
+  color: #fff;
+  box-shadow: none;
+}
+
+.filter-dropdown .filter-dropdown-toggle::after {
+  margin-left: 12px;
+}
+
+.filter-dropdown-menu {
+  width: 100%;
+  font: inherit;
+}
+
+.filter-dropdown-menu .dropdown-item {
+  font: inherit;
+}
+
+.filter-dropdown-menu .dropdown-item:active,
+.filter-dropdown-menu .dropdown-item.active,
+.filter-dropdown-menu .dropdown-item:hover,
+.filter-dropdown-menu .dropdown-item:focus {
+  background-color: #666;
+  color: #fff;
+}
+
+.filter-dropdown-menu .dropdown-item:hover {
+  background-color: #999;
+  color: #fff;
+}

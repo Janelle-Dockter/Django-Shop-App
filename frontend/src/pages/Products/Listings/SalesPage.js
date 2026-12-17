@@ -1,6 +1,6 @@
 import { useMemo, useCallback, useState } from 'react';
-import Listings from "./Components/Listings";
-import SalesPageBanner from "./Components/SalesPageBanner"
+import Listings from "./components/Listings";
+import SalesPageBanner from "./components/SalesPageBanner"
 import { getSalesListings } from "../../../services/products/listings";
 import './ListingsPage.css';
 

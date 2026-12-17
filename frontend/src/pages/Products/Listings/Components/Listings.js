@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { getCategories } from "../../../../services/products/categories";
+import CustomDropdown from "../../../../components/common/CustomDropdown";
 import "./Listings.css";
+
+const PAGE_SIZE = 20;
 
 export default function Listings({ fetchListings, onLoadingChange }) {
   const [listings, setListings] = useState([]);
@@ -12,9 +15,11 @@ export default function Listings({ fetchListings, onLoadingChange }) {
   const [sortBy, setSortBy] = useState("newest");
   const [error, setError] = useState("");
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const categoryParam = searchParams.get("category") ?? "";
   const subcategoryParam = searchParams.get("subcategory") ?? "";
+
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,7 +53,7 @@ export default function Listings({ fetchListings, onLoadingChange }) {
     };
   }, [fetchListings, onLoadingChange, categoryParam, subcategoryParam,]);
 
-  const visibleListings = useMemo(() => {
+  const filteredAndSortedListings  = useMemo(() => {
     const filtered = listings.filter((item) => {
       const matchesCategory =
         !categoryId || item.categories?.includes(Number(categoryId));
@@ -66,6 +71,8 @@ export default function Listings({ fetchListings, onLoadingChange }) {
     });
   }, [listings, categoryId, subcategoryId, sortBy]);
 
+  const visibleListings = filteredAndSortedListings.slice(0, visibleCount);
+
   const visibleSubcategories = useMemo(() => {
     if (!categoryId) return subcategories;
 
@@ -81,48 +88,75 @@ export default function Listings({ fetchListings, onLoadingChange }) {
       <aside className="filters">
         <h2 className="filter-title">Filters</h2>
 
-        <label htmlFor="category">Category</label>
-        <select
-          id="category"
+        <CustomDropdown
+          label="Category"
           value={categoryId}
-          onChange={(event) => {
-            setCategoryId(event.target.value);
+
+          onChange={(nextCategory) => {
+            setVisibleCount(PAGE_SIZE);
+            setCategoryId(nextCategory);
             setSubcategoryId("");
+
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.delete("subcategory");
+            if (nextCategory)
+              nextParams.set("category", nextCategory)
+            else 
+              nextParams.delete("category")
+            setSearchParams(nextParams);
           }}
-        >
-          <option value="">All Categories</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>{category.name}</option>
-          ))}
-        </select>
-
-        <label htmlFor="subcategory">Subcategory</label>
-        <select
-          id="subcategory"
+          options={[
+            { value: "", label: "All Categories" },
+            ...categories.map((category) => ({
+              value: category.id,
+              label: category.name,
+            })),
+          ]}
+        />
+        <CustomDropdown
+          label="Subcategory"
           value={subcategoryId}
-          onChange={(event) => setSubcategoryId(event.target.value)}
-        >
-          <option value="">All Subcategories</option>
-          {visibleSubcategories.map((subcategory) => (
-            <option key={subcategory.id} value={subcategory.id}>{subcategory.name}</option>
-          ))}
-        </select>
 
-        <label htmlFor="sort">Sort by</label>
-        <select
-          id="sort"
+          onChange={(nextSubcategory) => {
+            setVisibleCount(PAGE_SIZE);
+            setSubcategoryId(nextSubcategory);
+
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.delete("subcategory");
+            if (nextSubcategory)
+              nextParams.set("subcategory", nextSubcategory)
+            else 
+              nextParams.delete("subcategory")
+            setSearchParams(nextParams);
+          }}
+          options={[
+            { value: "", label: "All Subcategories" },
+            ...visibleSubcategories.map((subcategory) => ({
+              value: subcategory.id,
+              label: subcategory.name,
+            })),
+          ]}
+        />
+        <CustomDropdown
+          label="Sort by"
           value={sortBy}
-          onChange={(event) => setSortBy(event.target.value)}>
-          <option value="newest">Newest</option>
-          <option value="oldest">Oldest</option>
-          <option value="price-low">Price: Low to High</option>
-          <option value="price-high">Price: High to Low</option>
-        </select>
+
+          onChange={(nextSort) => {
+            setVisibleCount(PAGE_SIZE);
+            setSortBy(nextSort);
+          }}
+          options={[
+            { value: "newest", label: "Newest" },
+            { value: "oldest", label: "Oldest" },
+            { value: "price-low", label: "Price: Low to High" },
+            { value: "price-high", label: "Price: High to Low" },
+          ]}
+        />
       </aside>
 
       <section className="products">
         <p className="results-count">
-          {visibleListings.length} listings
+          Showing {visibleListings.length} of {filteredAndSortedListings.length} products
         </p>
 
         <div className="product-grid">
@@ -173,6 +207,21 @@ export default function Listings({ fetchListings, onLoadingChange }) {
             );
           })}
         </div>
+        <p className="count-above-button">
+          Showing {visibleListings.length} of {filteredAndSortedListings.length} products
+        </p>
+        {visibleCount < filteredAndSortedListings.length && (
+          <button
+            className="load-more"
+            onClick={() =>
+              setVisibleCount((count) =>
+                Math.min(count + PAGE_SIZE, filteredAndSortedListings.length)
+              )
+            }
+          >
+            Load More
+          </button>
+        )}
       </section>
     </main>
   );

@@ -1,6 +1,6 @@
 import { useMemo, useCallback, useState } from 'react';
-import Listings from "./Components/Listings";
-import SeasonalPageBanner from "./Components/SeasonalPageBanner"
+import Listings from "./components/Listings";
+import SeasonalPageBanner from "./components/SeasonalPageBanner"
 import { getSeasonalListings } from "../../../services/products/listings";
 import './ListingsPage.css';
 
