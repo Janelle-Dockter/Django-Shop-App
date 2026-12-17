@@ -4,6 +4,7 @@ class ProductImage(models.Model):
     title = models.CharField(max_length=50)
     product = models.ForeignKey('Product', on_delete = models.CASCADE, related_name = 'images')
     image = models.ImageField(upload_to="products/images/")
+    is_primary = models.BooleanField(default=False)
     def __str__(self):
         return self.title
 
@@ -11,6 +12,7 @@ class CustomizationInstance(models.Model):
     display_name = models.CharField(max_length=200)
     product_link = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'customizations')
     required_option_id = models.ForeignKey('products.CustomizationOption', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'dependencies')
+    image = models.ImageField(upload_to="products/custom-images", null = True, blank = True)
     def __str__(self):
         return self.display_name
 

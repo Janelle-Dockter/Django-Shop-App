@@ -29,12 +29,16 @@ class ListingView(ListAPIView):
         generated_listings = []
         for product in products:
             photos = list(product.images.all())
+            primary_photos = [photo for photo in photos if photo.is_primary]
+            other_photos = [photo for photo in photos if not photo.is_primary]
+            ordered_photos = primary_photos + other_photos
+
             generated_listings.append(Listing(
                 title = product.title,
                 product = product,
                 is_active = product.is_active,
-                cover_photo = photos[0],
-                hover_photo = photos[1] if len(photos) > 1 else None,
+                cover_photo = ordered_photos[0] if ordered_photos else None,
+                hover_photo = ordered_photos[1] if len(ordered_photos) > 1 else None,
                 created_at = product.created_at,
                 updated_at = product.updated_at
             ))
