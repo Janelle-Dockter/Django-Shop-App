@@ -1,7 +1,7 @@
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListAPIView, RetrieveAPIView
 from django.db.models import Prefetch, Q
 from .models import ProductClass, ProductType, Listing, Product, ProductImage
-from .serializers import ProductClassSerializer, ProductTypeSerializer, ListingSerializer
+from .serializers import ProductClassSerializer, ProductTypeSerializer, ListingSerializer, ProductDetailSerializer
 
 class ProductClassView(ListAPIView):
     queryset = ProductClass.objects.filter(is_active=True)
@@ -62,3 +62,7 @@ class SeasonalListingView(ListingView):
             .prefetch_related("categories", "subcategories", Prefetch("images", queryset=ProductImage.objects.only("id", "product_id", "image")))
         )
         return self.build_listings(listings, products_without_listings)
+
+class ProductView(RetrieveAPIView):
+    serializer_class = ProductDetailSerializer
+    queryset = Product.objects.prefetch_related("categories", "subcategories", "images", "free_text_entries", "image_entries", "customizations__options", "sales")

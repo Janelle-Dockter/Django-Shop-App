@@ -1,6 +1,6 @@
 from decimal import Decimal
 from rest_framework import serializers
-from .models import ProductClass, ProductType, Listing, ProductImage, Sale
+from .models import ProductClass, ProductType, Listing, ProductImage, Sale, CustomizationOption, CustomizationInstance, FreeTextInstance, ImageUploadInstance, Product
 
 class ProductClassSerializer(serializers.ModelSerializer):
     class Meta:
@@ -84,3 +84,51 @@ class ListingSerializer(serializers.ModelSerializer):
         if not subcategories:
             subcategories = list(listing.product.subcategories.all())
         return [subcategory.pk for subcategory in subcategories]
+
+class CustomizationOptionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomizationOption
+        fields = ["id", "name", "price_increase", "image"]
+
+class CustomizationInstanceSerializer(serializers.ModelSerializer):
+    options = CustomizationOptionSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = CustomizationInstance
+        fields = ["id", "display_name", "required_option_id", "options"]
+
+class FreeTextInstanceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FreeTextInstance
+        fields = ["id", "display_name", "required_option_id", "max_entry_size", "image", "is_required"]
+
+class ImageUploadInstanceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ImageUploadInstance
+        fields = ["id", "display_name", "required_option_id", "is_required"]
+
+class SaleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Sale
+        fields = ["id", "tagline", "sale_type", "amount", "is_active"]
+
+class ProductDetailSerializer(serializers.ModelSerializer):
+    categories = ProductClassSerializer(many=True, read_only=True)
+    subcategories = ProductTypeSerializer(many=True, read_only=True)
+    images = ProductImageSerializer(many=True, read_only=True)
+    free_text_entries = FreeTextInstanceSerializer(many=True, read_only=True)
+    image_entries = ImageUploadInstanceSerializer(many=True, read_only=True)
+    customizations = CustomizationInstanceSerializer(many=True, read_only=True)
+    sale = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Product
+        fields = [
+            "id", "title", "description", "price", "sale",
+            "categories", "subcategories", "free_text_entries",
+            "image_entries", "customizations", "images",
+        ]
+
+    def get_sale(self, product):
+        sale = product.sales.filter(is_active=True).order_by("pk").first()
+        return SaleSerializer(sale).data if sale else None
