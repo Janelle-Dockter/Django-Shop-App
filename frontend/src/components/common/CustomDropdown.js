@@ -1,7 +1,7 @@
 import { Dropdown } from "react-bootstrap";
 import "./CustomDropdown.css";
 
-export default function FilterDropdown({ value, options, onChange, label }) {
+export default function CustomDropdown({ value, options, onChange, label }) {
   const id = `filter-${label.toLowerCase().replace(/\s+/g, "-")}`;
   const selectedOption = options.find(
     (option) => String(option.value) === String(value)

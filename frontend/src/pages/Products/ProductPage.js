@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { getProduct } from "../../services/products/products";
+import CustomDropdown from "../../components/common/CustomDropdown";
 import "./ProductPage.css";
 
 export default function ProductPage() {
@@ -14,6 +15,7 @@ export default function ProductPage() {
     listing?.cover_photo?.image ?? ""
   );
   const [error, setError] = useState("");
+  const [expandedImage, setExpandedImage] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,32 +84,70 @@ export default function ProductPage() {
         <h1>{product.title}</h1>
         <p>${Number(product.price).toFixed(2)}</p>
 
-        {product.customizations?.map((customization) => (
-          <fieldset key={customization.id}>
-            <legend>{customization.display_name}</legend>
-            <select
-              value={selectedOptions[customization.id] ?? ""}
-              onChange={(event) =>
-                setSelectedOptions((previous) => ({
-                  ...previous,
-                  [customization.id]: event.target.value
-                    ? Number(event.target.value)
-                    : "",
-                }))
-              }
-            >
-              <option value="">Choose {customization.display_name}</option>
-              {customization.options.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.name}
-                  {Number(option.price_increase) > 0
-                    ? ` (+$${Number(option.price_increase).toFixed(2)})`
-                    : ""}
-                </option>
-              ))}
-            </select>
-          </fieldset>
-        ))}
+        {product.customizations?.map((customization) => {
+          const selectedOption = customization.options.find((option) => String(option.id) === String(selectedOptions[customization.id] ?? ""));
+          const optionImage = selectedOption?.image;
+          const customizationImage = customization.image;
+
+          const imageSrc =
+            (typeof optionImage === "string" ? optionImage : optionImage?.image) ||
+            (typeof customizationImage === "string" ? customizationImage : customizationImage?.image);
+
+          return(
+            <fieldset key={customization.id}>
+              <div className="customization-row">
+                <div className="customization-dropdown">
+                  <CustomDropdown
+                    label={customization.display_name}
+                    value={selectedOptions[customization.id] ?? ""}
+          
+                    onChange={(nextSelect) => 
+                      setSelectedOptions((previous) => ({
+                        ...previous,
+                        [customization.id]: nextSelect ? Number(nextSelect) : "",
+                      }))
+                    }
+                    options={[
+                      { value: "", label: `Choose ${customization.display_name}` },
+                      ...customization.options.map((option) => ({
+                        value: option.id,
+                        label: `${option.name}${
+                          Number(option.price_increase) > 0 ? ` (+$${Number(option.price_increase).toFixed(2)})` : ""
+                        }`
+                      })),
+                    ]}
+                  />
+                </div>
+                <div className="customization-image-slot">
+                  {imageSrc && (
+                    <button
+                      type="button"
+                      className="customization-image-button"
+                      onClick={() =>
+                        setExpandedImage({
+                          src: imageSrc,
+                          alt: selectedOption
+                            ? `${selectedOption.name} option`
+                            : `${customization.display_name} customization`,
+                        })
+                      }
+                      aria-label="Enlarge customization image"
+                    >
+                      <img
+                        src={imageSrc}
+                        alt={
+                          selectedOption
+                            ? `${selectedOption.name} option`
+                            : `${customization.display_name} customization`
+                        }
+                      />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </fieldset>
+          )
+        })}
       </section>
 
       <details className="product-info">
@@ -116,6 +156,33 @@ export default function ProductPage() {
       </details>
 
       <Link to="/listings">Back to products</Link>
+
+      {expandedImage && (
+        <div
+          className="image-modal-backdrop"
+          role="presentation"
+          onClick={() => setExpandedImage(null)}
+        >
+          <div
+            className="image-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Enlarged customization image"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="image-modal-close"
+              onClick={() => setExpandedImage(null)}
+              aria-label="Close enlarged image"
+            >
+              &times;
+            </button>
+
+            <img src={expandedImage.src} alt={expandedImage.alt} />
+          </div>
+        </div>
+      )}
     </main>
   );
 }
