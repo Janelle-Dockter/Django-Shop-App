@@ -25,8 +25,6 @@ export default function ProductPage() {
         if (cancelled) return;
 
         setProduct(data);
-
-        // Listing.customizations should contain selected customization-option IDs.
         const selectedIds = new Set(
           (listing?.customizations ?? []).map((item) =>
             Number(typeof item === "object" ? item.id : item)
@@ -68,7 +66,7 @@ export default function ProductPage() {
 
         <div className="product-thumbnails">
           {product.images?.map((image) => (
-            <button
+            <button className="customization-image-button"
               key={image.id}
               type="button"
               onClick={() => setSelectedImage(image.image)}
