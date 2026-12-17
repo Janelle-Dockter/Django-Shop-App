@@ -20,9 +20,15 @@ export default function Footer() {
 
       <div className="footer-center">
         <div className="footer-links-title">Quick Links</div>
-        <a href="/about">About</a>
-        <a href="/contact">Contact Us</a>
-        <a href="/faq">FAQ</a>
+        <div className="footer-link-left">
+          <a href="/about">About</a>
+          <a href="/faq">FAQ</a>
+          <a href="/contact">Contact Us</a>
+        </div>
+        <div className="footer-link-right">
+          <a href="/listings">Shop All Products</a>
+          <a href="/reviews/create">Write a Review</a>
+        </div>
       </div>
 
       <div className="footer-right" aria-label="Accepted payment methods">

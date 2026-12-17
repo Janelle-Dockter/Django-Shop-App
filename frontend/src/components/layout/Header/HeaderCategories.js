@@ -90,8 +90,12 @@ export default function HeaderCategories() {
           <NavDropdown.Item as={Link} to="/contact/custom">Request Custom Design</NavDropdown.Item>
           <NavDropdown.Divider />
           <NavDropdown.Item as={Link} to="/faq">Frequently Asked Questions</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/reviews/create">Write a Review</NavDropdown.Item>
         </NavDropdown>
-        <Nav.Link as={Link} to="/reviews">Reviews</Nav.Link>
+        <NavDropdown title="Reviews" id="basic-nav-dropdown">
+          <NavDropdown.Item as={Link} to="/reviews">All Reviews</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/reviews/create">Write a Review</NavDropdown.Item>
+        </NavDropdown>
         <Nav.Link href="https://www.etsy.com/shop/ARTichokeCrafts" target="_blank">Etsy</Nav.Link>
     </Nav>
   );
