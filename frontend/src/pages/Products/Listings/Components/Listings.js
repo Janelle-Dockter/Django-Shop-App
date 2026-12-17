@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { getCategories } from "../../../../services/products/categories";
 import "./Listings.css";
 
@@ -131,43 +131,45 @@ export default function Listings({ fetchListings, onLoadingChange }) {
             const hover = listing.hover_photo?.image || cover;
 
             return (
-              <article
-                className="product-card"
-                key={listing.id ?? `generated-${listing.product}-${index}`}
-              >
-                <div className="product-image">
-                  {cover && (
-                    <img
-                      src={cover}
-                      alt={listing.title}
-                      className="cover-image"
-                    />
-                  )}
-                  {hover && (
-                    <img
-                      src={hover}
-                      alt=""
-                      aria-hidden="true"
-                      className="hover-image"
-                    />
-                  )}
-                </div>
-                <h3>{listing.title}</h3>
-                <div className="listing-price">
-                  {listing.sale_price != null ? (
-                    <>
-                      <span className="sale-price">
-                        ${Number(listing.sale_price).toFixed(2)}
-                      </span>
-                      <span className="regular-price">
-                        ${Number(listing.price).toFixed(2)}
-                      </span>
-                    </>
-                  ) : (
-                    <span>${Number(listing.price).toFixed(2)}</span>
-                  )}
-                </div>
-              </article>
+              <Link to={`/product/${listing.product}`} state={{ listing }} className="product-card-link" key={listing.id ?? `generated-${listing.product}-${index}`}>
+                  <article
+                  className="product-card"
+                  key={listing.id ?? `generated-${listing.product}-${index}`}
+                >
+                  <div className="product-image">
+                    {cover && (
+                      <img
+                        src={cover}
+                        alt={listing.title}
+                        className="cover-image"
+                      />
+                    )}
+                    {hover && (
+                      <img
+                        src={hover}
+                        alt=""
+                        aria-hidden="true"
+                        className="hover-image"
+                      />
+                    )}
+                  </div>
+                  <h3>{listing.title}</h3>
+                  <div className="listing-price">
+                    {listing.sale_price != null ? (
+                      <>
+                        <span className="sale-price">
+                          ${Number(listing.sale_price).toFixed(2)}
+                        </span>
+                        <span className="regular-price">
+                          ${Number(listing.price).toFixed(2)}
+                        </span>
+                      </>
+                    ) : (
+                      <span>${Number(listing.price).toFixed(2)}</span>
+                    )}
+                  </div>
+                </article>
+              </Link>
             );
           })}
         </div>

@@ -6,6 +6,7 @@ import Contact from './pages/Contact/Contact'
 import AllProductsPage from './pages/Products/Listings/AllProductsPage'
 import SalesPage from './pages/Products/Listings/SalesPage'
 import SeasonalPage from './pages/Products/Listings/SeasonalPage'
+import ProductPage from './pages/Products/ProductPage'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/listings" element={<AllProductsPage />} />
           <Route path="/sale-listings" element={<SalesPage />} />
           <Route path="/seasonal-listings" element={<SeasonalPage />} />
+          <Route path="/product/:productId" element={<ProductPage />} />
         </Routes>
       </Layout>
     </Router>

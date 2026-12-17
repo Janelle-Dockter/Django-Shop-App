@@ -115,3 +115,8 @@
   text-decoration: line-through;
   font-size: 0.9em;
 }
+
+.product-card-link {
+  color: inherit;
+  text-decoration: none;
+}
