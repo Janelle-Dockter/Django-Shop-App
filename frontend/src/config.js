@@ -3,5 +3,6 @@ export const API_BANNERS_URL = `${API_BASE_URL}/banners`;
 
 export const API_ENDPOINTS = {
   homepage_banners: `${API_BANNERS_URL}/homepage`,
-  products: `${API_BASE_URL}/products`
+  products: `${API_BASE_URL}/products`,
+  info: `${API_BASE_URL}/info`,
 };

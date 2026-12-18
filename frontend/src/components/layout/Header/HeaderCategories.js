@@ -3,7 +3,8 @@ import { Nav, NavDropdown } from 'react-bootstrap';
 import React from 'react';
 import { Link } from "react-router-dom";
 import { getCategories } from "../../../services/products/categories";
-import { getSalesListings, getSeasonalListings } from "../../../services/products/listings"
+import { getSalesListings, getSeasonalListings } from "../../../services/products/listings";
+import { getAllSubpages } from "../../../services/info/pages";
 import './Header.css';
 
 export default function HeaderCategories() {
@@ -11,22 +12,25 @@ export default function HeaderCategories() {
   const [subcategories, setSubategories] = useState([]);
   const [sales, setSales] = useState([]);
   const [seasonal, setSeasonal] = useState([]);
+  const [subpages, setSubpages] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadHeaderData() {
       try {
-        const [categoryData, salesData, seasonalData] = await Promise.all([
+        const [categoryData, salesData, seasonalData, subpageData] = await Promise.all([
           getCategories(),
           getSalesListings(),
-          getSeasonalListings()
+          getSeasonalListings(),
+          getAllSubpages()
         ]);
         if (!cancelled) {
           setCategories(categoryData.categories);
           setSubategories(categoryData.subcategories);
           setSales(salesData);
           setSeasonal(seasonalData);
+          setSubpages(subpageData);
         }
 
       }
@@ -81,9 +85,9 @@ export default function HeaderCategories() {
           <NavDropdown.Item as={Link} to="/about">About Us</NavDropdown.Item>
           <NavDropdown.Item as={Link} to="/faq">Frequently Asked Questions</NavDropdown.Item>
           <NavDropdown.Divider />
-          <NavDropdown.Item as={Link} to="/about/custom">Custom Order Policy</NavDropdown.Item>
-          <NavDropdown.Item as={Link} to="/about/shipping">Shipping Policy</NavDropdown.Item>
-          <NavDropdown.Item as={Link} to="/about/returns">Return Policy</NavDropdown.Item>
+          {subpages.filter((p) => p.is_header_info).map((subpage) => {
+            return (<NavDropdown.Item as={Link} to={`/info?subpage=${encodeURIComponent(subpage.id)}`}>{subpage.title}</NavDropdown.Item>);
+          })}
         </NavDropdown>
         <NavDropdown title="Contact" id="basic-nav-dropdown">
           <NavDropdown.Item as={Link} to="/contact">Contact Us</NavDropdown.Item>

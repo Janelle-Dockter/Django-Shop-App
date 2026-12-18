@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { getProduct } from "../../services/products/products";
+import { getAllSubpages } from "../../services/info/pages";
 import CustomDropdown from "../../components/common/CustomDropdown";
 import InfoExpansion from "../../components/common/InfoExpansion";
 import "./ProductPage.css";
@@ -22,37 +23,48 @@ export default function ProductPage() {
   const [salePrice, setSalePrice] = useState(null);
   const [saleTagline, setSaleTagline] = useState("");
 
+  const [subpages, setSubpages] = useState([]);
+
   useEffect(() => {
     let cancelled = false;
 
-    getProduct(productId)
-      .then((data) => {
-        if (cancelled) return;
-
-        setProduct(data);
-        const selectedIds = new Set(
-          (listing?.customizations ?? []).map((item) =>
-            Number(typeof item === "object" ? item.id : item)
-          )
-        );
-
-        const initialSelections = {};
-        for (const customization of data.customizations ?? []) {
-          const match = customization.options.find((option) =>
-            selectedIds.has(Number(option.id))
+    async function loadProductData() {
+      try {
+        const [productData, subpageData] = await Promise.all([
+          getProduct(productId),
+          getAllSubpages()
+        ]);
+        if (!cancelled) {
+          setProduct(productData);
+          const selectedIds = new Set(
+            (listing?.customizations ?? []).map((item) =>
+              Number(typeof item === "object" ? item.id : item)
+            )
           );
-          if (match) initialSelections[customization.id] = match.id;
-        }
-        setSelectedOptions(initialSelections);
 
-        setSelectedImage(
-          listing?.cover_photo?.image ?? data.images?.[0]?.image ?? ""
-        );
-      })
-      .catch((err) => {
-        console.error("Product load failed:", err);
+          const initialSelections = {};
+          for (const customization of productData.customizations ?? []) {
+            const match = customization.options.find((option) =>
+              selectedIds.has(Number(option.id))
+            );
+            if (match) initialSelections[customization.id] = match.id;
+          }
+          setSelectedOptions(initialSelections);
+
+          setSelectedImage(
+            listing?.cover_photo?.image ?? productData.images?.[0]?.image ?? ""
+          );
+          setSubpages(subpageData);
+        }
+
+      }
+      catch (error) {
+        console.error("Product load failed:", error);
         if (!cancelled) setError("Could not load this product.");
-      });
+      } 
+    }
+
+    loadProductData();
 
     return () => {
       cancelled = true;
@@ -230,6 +242,12 @@ export default function ProductPage() {
           title="Product Info"
           content={product.description ?? ""}
         />
+        {subpages.filter((p) => p.is_product_info).map((subpage) => {
+          return (<InfoExpansion 
+            title={subpage.title}
+            content={subpage.contents}
+          />);
+        })}
       </div>
       
 
