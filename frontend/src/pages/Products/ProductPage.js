@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { getProduct } from "../../services/products/products";
 import CustomDropdown from "../../components/common/CustomDropdown";
+import InfoExpansion from "../../components/common/InfoExpansion";
 import "./ProductPage.css";
 
 export default function ProductPage() {
@@ -224,10 +225,13 @@ export default function ProductPage() {
         })}
       </section>
 
-      <details className="product-info">
-        <summary>Info about this product</summary>
-        <p>{product.description}</p>
-      </details>
+      <div className="product-info">
+        <InfoExpansion
+          title="Product Info"
+          content={product.description ?? ""}
+        />
+      </div>
+      
 
       <Link to="/listings">Back to products</Link>
 
