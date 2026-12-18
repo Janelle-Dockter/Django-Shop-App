@@ -11,6 +11,7 @@ class ProductImage(models.Model):
 class CustomizationInstance(models.Model):
     display_name = models.CharField(max_length=100)
     product_link = models.ForeignKey('products.Product', on_delete = models.CASCADE, related_name = 'customizations')
+    default_text = models.CharField(max_length=100, null = True, blank = True)
     required_option_id = models.ForeignKey('products.CustomizationOption', on_delete = models.SET_NULL, null = True, blank = True, related_name = 'dependencies')
     image = models.ImageField(upload_to="products/custom-images", null = True, blank = True)
     def __str__(self):

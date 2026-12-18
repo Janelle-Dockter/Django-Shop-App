@@ -95,7 +95,7 @@ class CustomizationInstanceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CustomizationInstance
-        fields = ["id", "display_name", "required_option_id", "image", "options"]
+        fields = ["id", "display_name", "default_text", "required_option_id", "image", "options"]
 
 class FreeTextInstanceSerializer(serializers.ModelSerializer):
     class Meta:

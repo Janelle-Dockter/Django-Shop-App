@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'apps.reviews',
     'apps.products',
     'apps.information',
+    'apps.controls',
     'nested_admin',
 ]
 

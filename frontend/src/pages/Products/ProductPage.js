@@ -106,7 +106,7 @@ export default function ProductPage() {
                       }))
                     }
                     options={[
-                      { value: "", label: `Choose ${customization.display_name}` },
+                      { value: "", label: customization.default_text ? `${customization.default_text}` : `Choose ${customization.display_name}` },
                       ...customization.options.map((option) => ({
                         value: option.id,
                         label: `${option.name}${
