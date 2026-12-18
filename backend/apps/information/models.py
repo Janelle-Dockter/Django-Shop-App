@@ -14,7 +14,7 @@ class FaqPage(models.Model):
     def __str__(self):
         return self.title
 
-class AboutSubPages(models.Model):
+class InfoSubPage(models.Model):
     title = models.CharField(max_length=50)
     contents = models.TextField(blank=True)
     is_active = models.BooleanField(default=False)
