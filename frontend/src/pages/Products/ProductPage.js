@@ -17,6 +17,10 @@ export default function ProductPage() {
   const [error, setError] = useState("");
   const [expandedImage, setExpandedImage] = useState(null);
 
+  const [price, setPrice] = useState(null);
+  const [salePrice, setSalePrice] = useState(null);
+  const [saleTagline, setSaleTagline] = useState("");
+
   useEffect(() => {
     let cancelled = false;
 
@@ -54,8 +58,68 @@ export default function ProductPage() {
     };
   }, [productId, listing]);
 
+  useEffect(() => {
+    if (!product) return;
+
+    const customizationTotal = (product.customizations ?? []).reduce(
+      (total, customization) => {
+        const selectedId = selectedOptions[customization.id];
+        const option = customization.options?.find((item) => String(item.id) === String(selectedId ?? ""));
+        return total + (Number(option?.price_increase) || 0);
+      },
+      0
+    );
+    
+    const regularPrice = (Number(product.price) || 0)  + customizationTotal;
+    setPrice(regularPrice);
+
+    const sale = product.sale;
+    if (!sale) return;
+    const saleAmount = Number(sale?.amount);
+    
+    if (!sale?.is_active || !Number.isFinite(saleAmount)) {
+      setSalePrice(null);
+      setSaleTagline("");
+      return;
+    }
+    const formattedAmount = Number.isInteger(saleAmount)
+      ? saleAmount
+      : saleAmount.toFixed(2);
+
+    let discountedPrice;
+    let tagline;
+
+    switch (sale.sale_type) {
+      case "PERCENT":
+        discountedPrice = regularPrice * (1 - saleAmount / 100);
+        tagline = `${formattedAmount}% Off`;
+        break;
+
+      case "DOLLAR":
+        discountedPrice = regularPrice - saleAmount;
+        tagline = `$${formattedAmount} Off`;
+        break;
+
+      case "FLAT":
+        discountedPrice = saleAmount + customizationTotal;
+        tagline = `$${formattedAmount} Base Price`;
+        break;
+
+      default:
+        setSalePrice(null);
+        setSaleTagline("");
+        return;
+    }
+
+    setSalePrice(Math.max(0, discountedPrice));
+    setSaleTagline(tagline);
+  }, [product, selectedOptions]);
+
+  
+  const showSale = product?.sale !== null;
+
   if (error) return <p>{error}</p>;
-  if (!product) return <p>Loading product…</p>;
+  if (!product) return <p></p>;
 
   return (
     <main className="product-page">
@@ -79,8 +143,20 @@ export default function ProductPage() {
       </div>
 
       <section className="product-details">
+        {showSale && (
+          <span className="sale-tagline">{saleTagline}</span>
+        )}
+        <div className="product-pricing">
+          {showSale ? (
+            <>
+              <span className="main-price">${salePrice?.toFixed(2)} USD</span>
+              <s className="old-price">${price?.toFixed(2)} USD</s>
+            </>
+          ) : (
+            <span className="main-price">${(price ?? Number(product.price)).toFixed(2)} USD</span>
+          )}
+        </div>
         <h1>{product.title}</h1>
-        <p>${Number(product.price).toFixed(2)}</p>
 
         {product.customizations?.map((customization) => {
           const selectedOption = customization.options.find((option) => String(option.id) === String(selectedOptions[customization.id] ?? ""));

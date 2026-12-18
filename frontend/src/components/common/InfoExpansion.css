@@ -1,0 +1,36 @@
+.info-expansion {
+  border-block: 1px solid #ddd;
+  padding: 0.75rem 0;
+}
+
+.info-expansion__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+}
+
+.info-expansion__title::-webkit-details-marker {
+  display: none;
+}
+
+.info-expansion__title::after {
+  content: "+";
+}
+
+.info-expansion[open] .info-expansion__title::after {
+  content: "−";
+}
+
+.info-expansion__content {
+  padding-top: 0.75rem;
+}
+
+.info-expansion__content p:first-child {
+  margin-top: 0;
+}
+
+.info-expansion__content p:last-child {
+  margin-bottom: 0;
+}
