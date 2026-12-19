@@ -290,27 +290,60 @@ export default function ProductPage() {
           );
         })}
 
-        {product.image_entries?.filter(isEntryVisible).map((entry) => (
-          <div className="product-entry" key={`image-${entry.id}`}>
-            <label htmlFor={`image-entry-${entry.id}`}>
-              {entry.display_name}
-              {entry.is_required && <span aria-hidden="true"> *</span>}
-            </label>
+        {product.image_entries?.filter(isEntryVisible).map((entry) => {
+          const uploadedImage = imageFiles[entry.id]?.preview;
+          return (
+            <div className="product-entry-row" key={`image-${entry.id}`}>
+              <div className="product-entry-control">
+                <label htmlFor={`image-entry-${entry.id}`}>
+                  {entry.display_name}
+                  {entry.is_required && <span aria-hidden="true"> *</span>}
+                </label>
 
-            <input
-              id={`image-entry-${entry.id}`}
-              type="file"
-              accept="image/*"
-              required={entry.is_required}
-              onChange={(event) =>
-                setImageFiles((previous) => ({
-                  ...previous,
-                  [entry.id]: event.target.files?.[0] ?? null,
-                }))
-              }
-            />
-          </div>
-        ))}
+                <input
+                  id={`image-entry-${entry.id}`}
+                  type="file"
+                  accept="image/*"
+                  required={entry.is_required}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      setImageFiles((previous) => ({
+                        ...previous,
+                        [entry.id]: {
+                          file,
+                          preview: String(reader.result),
+                        },
+                      }));
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </div>
+
+              <div className="product-entry-image-slot">
+                {uploadedImage && (
+                  <button
+                    type="button"
+                    className="product-entry-image-button"
+                    onClick={() =>
+                      setExpandedImage({
+                        src: uploadedImage,
+                        alt: `${entry.display_name} preview`,
+                      })
+                    }
+                    aria-label={`Preview uploaded image for ${entry.display_name}`}
+                  >
+                    <img src={uploadedImage} alt="" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )
+        })}
       </section>
 
       <div className="product-info">
