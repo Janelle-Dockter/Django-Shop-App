@@ -10,6 +10,8 @@ export default function ProductPage() {
   const { productId } = useParams();
   const { state } = useLocation();
   const listing = state?.listing;
+  const [freeTextValues, setFreeTextValues] = useState({});
+  const [imageFiles, setImageFiles] = useState({});
 
   const [product, setProduct] = useState(null);
   const [selectedOptions, setSelectedOptions] = useState({});
@@ -131,6 +133,12 @@ export default function ProductPage() {
   
   const showSale = product?.sale !== null;
 
+  const isEntryVisible = (entry) =>
+    entry.required_option_id == null ||
+    Object.values(selectedOptions).some(
+      (optionId) => Number(optionId) === Number(entry.required_option_id)
+    );
+
   if (error) return <p>{error}</p>;
   if (!product) return <p></p>;
 
@@ -171,7 +179,7 @@ export default function ProductPage() {
         </div>
         <h1>{product.title}</h1>
 
-        {product.customizations?.map((customization) => {
+        {product.customizations?.filter(isEntryVisible)?.map((customization) => {
           const selectedOption = customization.options.find((option) => String(option.id) === String(selectedOptions[customization.id] ?? ""));
           const optionImage = selectedOption?.image;
           const customizationImage = customization.image;
@@ -235,6 +243,74 @@ export default function ProductPage() {
             </fieldset>
           )
         })}
+
+        {product.free_text_entries?.filter(isEntryVisible).map((entry) => {
+          const maxLength = Number(entry.max_entry_size);
+
+          return (
+            <div className="product-entry-row" key={`text-${entry.id}`}>
+              <div className="product-entry-control">
+                <label htmlFor={`free-text-${entry.id}`}>
+                  {entry.display_name}
+                  {entry.is_required && <span aria-hidden="true"> *</span>}
+                </label>
+
+                <textarea
+                  id={`free-text-${entry.id}`}
+                  value={freeTextValues[entry.id] ?? ""}
+                  onChange={(event) =>
+                    setFreeTextValues((previous) => ({
+                      ...previous,
+                      [entry.id]: event.target.value,
+                    }))
+                  }
+                  required={entry.is_required}
+                  maxLength={maxLength > 0 ? maxLength : undefined}
+                />
+              </div>
+
+              <div className="product-entry-image-slot">
+                {entry.image && (
+                  <button
+                    type="button"
+                    className="product-entry-image-button"
+                    onClick={() =>
+                      setExpandedImage({
+                        src: entry.image,
+                        alt: `${entry.display_name} example`,
+                      })
+                    }
+                    aria-label={`Enlarge ${entry.display_name} image`}
+                  >
+                    <img src={entry.image} alt="" />
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        {product.image_entries?.filter(isEntryVisible).map((entry) => (
+          <div className="product-entry" key={`image-${entry.id}`}>
+            <label htmlFor={`image-entry-${entry.id}`}>
+              {entry.display_name}
+              {entry.is_required && <span aria-hidden="true"> *</span>}
+            </label>
+
+            <input
+              id={`image-entry-${entry.id}`}
+              type="file"
+              accept="image/*"
+              required={entry.is_required}
+              onChange={(event) =>
+                setImageFiles((previous) => ({
+                  ...previous,
+                  [entry.id]: event.target.files?.[0] ?? null,
+                }))
+              }
+            />
+          </div>
+        ))}
       </section>
 
       <div className="product-info">
@@ -250,8 +326,27 @@ export default function ProductPage() {
         })}
       </div>
       
-
-      <Link to="/listings">Back to products</Link>
+      <div className="product-help">
+        <p>
+          ✦ View Related Products:{" "}
+          {product.categories.map((category) => {
+            return (<Link to={`/listings?category=${encodeURIComponent(category.id)}`}> {category.name} | </Link>);
+          })}
+          {product.subcategories.map((subcategory) => {
+            return (<Link to={`/listings?subcategory=${encodeURIComponent(subcategory.id)}`}> {subcategory.name} | </Link>);
+          })}
+          <Link to={`/listings`}> All Products </Link> ✦
+        </p>
+        <p>
+          ✦ Not seeing what you're looking for?{" "}
+          <Link to="/contact/custom">Request a custom design</Link>. ✦
+        </p>
+        <p>
+          ✦ Still have questions? Check out our{" "}
+          <Link to="/info">FAQ</Link> or{" "}
+          <Link to="/contact">reach out</Link> to us directly. ✦
+        </p>
+      </div>
 
       {expandedImage && (
         <div

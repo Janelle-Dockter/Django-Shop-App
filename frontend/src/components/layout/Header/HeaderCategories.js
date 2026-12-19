@@ -83,7 +83,7 @@ export default function HeaderCategories() {
         </NavDropdown>
         <NavDropdown title="Info" id="basic-nav-dropdown">
           <NavDropdown.Item as={Link} to="/about">About Us</NavDropdown.Item>
-          <NavDropdown.Item as={Link} to="/faq">Frequently Asked Questions</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/info">Frequently Asked Questions</NavDropdown.Item>
           <NavDropdown.Divider />
           {subpages.filter((p) => p.is_header_info).map((subpage) => {
             return (<NavDropdown.Item as={Link} to={`/info?subpage=${encodeURIComponent(subpage.id)}`}>{subpage.title}</NavDropdown.Item>);
@@ -93,7 +93,7 @@ export default function HeaderCategories() {
           <NavDropdown.Item as={Link} to="/contact">Contact Us</NavDropdown.Item>
           <NavDropdown.Item as={Link} to="/contact/custom">Request Custom Design</NavDropdown.Item>
           <NavDropdown.Divider />
-          <NavDropdown.Item as={Link} to="/faq">Frequently Asked Questions</NavDropdown.Item>
+          <NavDropdown.Item as={Link} to="/info">Frequently Asked Questions</NavDropdown.Item>
           <NavDropdown.Item as={Link} to="/reviews/create">Write a Review</NavDropdown.Item>
         </NavDropdown>
         <NavDropdown title="Reviews" id="basic-nav-dropdown">
